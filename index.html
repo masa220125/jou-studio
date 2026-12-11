@@ -1,0 +1,2924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>帖 — JOU｜めくれる箔押しプロフィール帳・デジタル小冊子設計室</title>
+  <meta name="description" content="プロフィール・実績・料金・メニューを6ページのめくれる3Dデジタル小冊子に凝縮。登録不要・スマホでめくれるURLのまま共有できるデジタル文具。" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171614'/%3E%3Crect x='10' y='8' width='44' height='48' rx='4' fill='%23211f1c' stroke='%23d4b068' stroke-width='2.5'/%3E%3Cline x1='17' y1='8' x2='17' y2='56' stroke='%23d4b068' stroke-width='1.5' opacity='0.6'/%3E%3Ctext x='35' y='40' font-size='24' text-anchor='middle' fill='%23e8cb8b' font-family='serif' font-weight='bold'%3E%E5%B8%96%3C/text%3E%3C/svg%3E"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --desk-bg: #ebe5d9;
+      --cover-bg: #1e1c1a;
+      --cover-ink: #f4efe4;
+      --cover-foil: #d4b068;
+      --cover-border: #4a4130;
+      --page-bg: #fcfaf4;
+      --page-alt: #f3eee3;
+      --page-ink: #1e1c18;
+      --page-muted: #6b6458;
+      --page-accent: #8c6b32;
+      --page-accent-ink: #ffffff;
+      --page-line: #dfd6c4;
+      --ribbon-color: #9e2a2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
+      background-color: #f4f1ea;
+      color: #1c1b18;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    .font-mincho {
+      font-family: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    @media (max-width: 1023px) {
+      input[type="text"],
+      input[type="url"],
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+      body:not(.is-viewer-mode) {
+        padding-bottom: 78px;
+      }
+    }
+
+    .jou-desk {
+      background-color: var(--desk-bg);
+      background-image:
+        radial-gradient(rgba(28, 25, 20, 0.065) 1px, transparent 1px);
+      background-size: 20px 20px;
+      transition: background-color 0.35s ease;
+    }
+
+    .paper-grain {
+      background-image: radial-gradient(rgba(28, 24, 18, 0.045) 0.8px, transparent 0.8px);
+      background-size: 11px 11px;
+    }
+
+    .book-stage {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      height: 472px;
+      margin: 0 auto;
+      perspective: 1800px;
+      -webkit-perspective: 1800px;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .book-thickness {
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      right: -8px;
+      width: 12px;
+      border-radius: 0 8px 8px 0;
+      background: repeating-linear-gradient(
+        to right,
+        #ece6da 0px,
+        #ece6da 1.5px,
+        #d4cab8 1.5px,
+        #d4cab8 3px
+      );
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      box-shadow: 8px 14px 28px rgba(18, 16, 12, 0.2);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .book-ribbon {
+      position: absolute;
+      top: -10px;
+      right: 34px;
+      width: 14px;
+      height: 46px;
+      background: var(--ribbon-color);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24);
+      z-index: 40;
+      pointer-events: none;
+      transition: background-color 0.3s ease, transform 0.35s ease;
+    }
+
+    .book-stack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 5px 15px 15px 5px;
+      box-shadow:
+        -4px 0 12px rgba(0, 0, 0, 0.14),
+        0 24px 52px rgba(16, 14, 10, 0.26);
+    }
+
+    .book-sheet {
+      position: absolute;
+      inset: 0;
+      border-radius: 5px 15px 15px 5px;
+      transform-origin: left center;
+      -webkit-transform-origin: left center;
+      transform: rotateY(0deg);
+      -webkit-transform: rotateY(0deg);
+      transition:
+        transform 0.68s cubic-bezier(0.22, 0.85, 0.3, 1),
+        opacity 0.45s ease;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
+      overflow: hidden;
+      background-color: var(--page-bg);
+      color: var(--page-ink);
+      border: 1.5px solid var(--page-line);
+    }
+
+    .book-sheet.is-cover {
+      background-color: var(--cover-bg);
+      color: var(--cover-ink);
+      border-color: var(--cover-border);
+    }
+
+    .book-sheet.is-turned {
+      transform: rotateY(-166deg);
+      -webkit-transform: rotateY(-166deg);
+      opacity: 0;
+      pointer-events: none !important;
+    }
+
+    .book-sheet::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.22),
+        rgba(0, 0, 0, 0.06) 45%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes foilSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      35%, 100% { transform: translateX(220%) skewX(-22deg); }
+    }
+
+    .cover-foil-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .cover-foil-sheen::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      bottom: -20%;
+      width: 42%;
+      background: linear-gradient(
+        to right,
+        transparent,
+        rgba(255, 240, 200, 0.14),
+        transparent
+      );
+      animation: foilSweep 5.8s ease-in-out infinite;
+    }
+
+    .sheet-inner {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      padding: 20px 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .page-corner-hint {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, transparent 50%, rgba(140, 107, 50, 0.18) 50%);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .mobile-bottom-nav {
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+    }
+
+    body.is-viewer-mode #studioHeader,
+    body.is-viewer-mode #editorColumn,
+    body.is-viewer-mode #mobileBottomNav,
+    body.is-viewer-mode #studioQuickShare,
+    body.is-viewer-mode #studioDesktopTip {
+      display: none !important;
+    }
+
+    body.is-viewer-mode {
+      background-color: var(--desk-bg);
+    }
+
+    body.is-viewer-mode #mainGrid {
+      display: block !important;
+      max-width: none !important;
+    }
+
+    body.is-viewer-mode #previewColumn {
+      display: flex !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      justify-content: center !important;
+      gap: 14px;
+      padding: 18px 14px max(22px, env(safe-area-inset-bottom)) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- トップヘッダー -->
+  <header id="studioHeader" class="sticky top-0 z-40 bg-[#faf8f4]/95 backdrop-blur border-b border-[#ded8cc]">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- ポータルサイトへの戻り導線付きロゴ -->
+      <a href="https://creativela-portal.creativela.workers.dev/" title="CreativeLA トップへ戻る" class="flex items-center gap-2.5 min-w-0 group">
+        <div class="w-8 h-8 rounded-lg bg-[#1c1b18] group-hover:bg-[#9e2a2b] text-[#e6c989] border border-[#c8a662] flex items-center justify-center font-mincho font-bold text-sm shrink-0 transition">
+          帖
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-mincho font-bold text-sm sm:text-base tracking-wide whitespace-nowrap">帖 — JOU</span>
+            <span class="hidden md:inline-block text-[10px] font-mono-code text-[#756e61] tracking-wider">3D FOLIO &amp; PROFILE BOOK STUDIO</span>
+          </div>
+          <p class="text-[11px] text-[#756e61] truncate hidden sm:block">スマホでページがめくれる箔押しプロフィール帳・作品集・お店パンフレット設計室</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="btnReset"
+          type="button"
+          class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-[#d6d0c4] bg-white hover:bg-[#efebe2] text-xs font-medium text-[#4a463e] whitespace-nowrap cursor-pointer"
+        >
+          初期値
+        </button>
+
+        <button
+          id="btnOpenProModal"
+          type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded-lg border border-[#cfc8ba] bg-white hover:bg-[#efebe2] text-xs font-semibold text-[#1c1b18] flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+        >
+          <span id="proDot" class="w-2 h-2 rounded-full bg-[#b5893a] shrink-0"></span>
+          <span id="proLabel">PRO解除</span>
+        </button>
+
+        <button
+          id="btnOpenShare"
+          type="button"
+          class="px-3 sm:px-4 py-1.5 rounded-lg bg-[#9e2a2b] hover:bg-[#821f22] text-[#fff6f5] text-xs font-bold shadow-xs whitespace-nowrap cursor-pointer"
+        >
+          URL公開・画像書き出し
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- トースト通知 -->
+  <div id="toastArea" class="fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-6 z-50 w-[90%] max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- メイン2カラム -->
+  <main id="mainGrid" class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
+    <!-- 左カラム：編集パネル -->
+    <section
+      id="editorColumn"
+      class="hidden lg:flex lg:col-span-5 xl:col-span-5 bg-[#faf8f4] border-r border-[#ded8cc] flex-col"
+    >
+      <!-- PC用3タブ -->
+      <div class="hidden lg:grid grid-cols-3 gap-1.5 p-2 bg-[#efeae0] border-b border-[#ded8cc]">
+        <button type="button" data-tab="basic" class="ed-tab py-2 px-2 rounded-lg text-xs font-bold bg-white text-[#1c1b18] shadow-2xs cursor-pointer">
+          1. 表紙・プロフィール
+        </button>
+        <button type="button" data-tab="pages" class="ed-tab py-2 px-2 rounded-lg text-xs font-semibold text-[#635d52] hover:text-[#1c1b18] cursor-pointer">
+          2. ページ内容・リンク
+        </button>
+        <button type="button" data-tab="design" class="ed-tab py-2 px-2 rounded-lg text-xs font-semibold text-[#635d52] hover:text-[#1c1b18] cursor-pointer">
+          3. 箔押し・装丁・PRO
+        </button>
+      </div>
+
+      <!-- スマホ用編集ヘッダーバー -->
+      <div class="lg:hidden sticky top-14 z-20 bg-[#efeae0]/95 backdrop-blur border-b border-[#ded8cc] px-4 py-2.5 flex items-center justify-between">
+        <span id="mobEditorTitle" class="text-xs font-bold text-[#1c1b18]">1. 表紙・プロフィールを編集</span>
+        <button id="btnMobToBook" type="button" class="px-3 py-1 rounded-full bg-[#1c1b18] text-white text-[11px] font-bold">
+          小冊子を見る →
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto lg:max-h-[calc(100vh-7.5rem)]">
+        <!-- ==================== TAB 1: 表紙・プロフィール ==================== -->
+        <div id="panel-basic" class="tab-pane space-y-4">
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">業種・用途プリセット</span>
+              <span class="text-[11px] text-[#7a7367]">1タップで全文構成を切替</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-preset="creator" class="preset-btn p-2.5 rounded-xl border text-left text-xs cursor-pointer">
+                <div class="font-bold">クリエイター</div>
+                <div class="text-[10px] text-[#756e61] mt-0.5">名刺・実績帳</div>
+              </button>
+              <button type="button" data-preset="shop" class="preset-btn p-2.5 rounded-xl border text-left text-xs cursor-pointer">
+                <div class="font-bold">お店・サロン</div>
+                <div class="text-[10px] text-[#756e61] mt-0.5">メニュー冊子</div>
+              </button>
+              <button type="button" data-preset="event" class="preset-btn p-2.5 rounded-xl border text-left text-xs cursor-pointer">
+                <div class="font-bold flex items-center justify-between gap-1">
+                  <span>個展・図録</span>
+                  <span id="eventProTag" class="text-[9px] font-mono-code px-1 rounded bg-[#ece6d9] text-[#5e5648]">PRO</span>
+                </div>
+                <div class="text-[10px] text-[#756e61] mt-0.5">展示パンフ</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">表紙（COVER）</span>
+              <button type="button" data-jump-page="0" class="jump-btn text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-[#f2ede3] text-[#5c5346] cursor-pointer">表紙を表示</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">上部英字・シリーズ表記</label>
+                <input id="inpCoverEyebrow" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-mono-code" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">箔押し紋（1〜2字）</label>
+                <input id="inpCoverCrest" type="text" maxlength="2" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-sm font-mincho font-bold text-center" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">本のタイトル / お名前・屋号</label>
+              <input id="inpCoverTitle" type="text" class="w-full px-3 py-2.5 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-sm font-mincho font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">サブタイトル / 肩書き</label>
+              <input id="inpCoverSub" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">帯コピー（ひとこと）</label>
+                <input id="inpCoverTagline" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">発行号・年次</label>
+                <input id="inpCoverEdition" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-mono-code" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">P.01 プロフィール・ご紹介</span>
+              <button type="button" data-jump-page="1" class="jump-btn text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-[#f2ede3] text-[#5c5346] cursor-pointer">P.01を表示</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">お名前 / 店舗名</label>
+                <input id="inpProfName" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">受付・営業ステータス</label>
+                <input id="inpProfStatus" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">自己紹介・コンセプト本文</label>
+              <textarea id="inpProfBio" rows="3" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs leading-relaxed"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">3つの強み・タグ（カンマ「、」区切り）</label>
+              <input id="inpProfTags" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+            </div>
+
+            <div class="pt-2 border-t border-[#efebe2] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold flex items-center gap-1.5">
+                  <span>プロフィール写真・ロゴ画像</span>
+                  <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-[#ebe5d8] text-[#5e5648]">PRO</span>
+                </span>
+                <button id="btnClearPhoto" type="button" class="text-[11px] text-[#9e2a2b] hover:underline hidden cursor-pointer">写真を削除</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="flex-1 py-2 px-3 rounded-xl border border-dashed border-[#c7beae] bg-[#faf8f4] hover:bg-[#efebe2] text-center text-xs font-medium text-[#4a463e] cursor-pointer">
+                  <span>写真を選ぶ（PNG・HTML出力に高画質反映）</span>
+                  <input id="inpAvatarUpload" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: ページ内容・リンク ==================== -->
+        <div id="panel-pages" class="tab-pane hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">P.02 メニュー・実績一覧</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-jump-page="2" class="jump-btn text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-[#f2ede3] text-[#5c5346] cursor-pointer">P.02を表示</button>
+                <button id="btnAddWork" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#1c1b18] text-white cursor-pointer">＋追加</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">ページ見出し</label>
+              <input id="inpWorksHeading" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-bold" />
+            </div>
+            <div id="worksEditorList" class="space-y-2.5"></div>
+            <p class="text-[10.5px] text-[#756e61]">※無料版は3件まで・PRO版は最大5件まで掲載できます。</p>
+          </div>
+
+          <div class="bg-[#fdfaf2] rounded-2xl border border-[#d9c7a3] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#1c1b18] flex items-center gap-1.5">
+                <span>全6ページ「完全冊子モード」</span>
+                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-[#1c1b18] text-[#e6c989]">PRO強み</span>
+              </span>
+              <input id="chkFullBook" type="checkbox" class="w-5 h-5 accent-[#1c1b18] cursor-pointer" />
+            </div>
+            <p class="text-[11px] text-[#5c5346] leading-relaxed">
+              ONにすると、<strong>P.03（依頼の流れ＆よくある質問）</strong>と<strong>P.04（お知らせ・限定特典コード）</strong>の2ページが冊子に追加されます。プレビューでの試用は無料・公開と書き出し時にPRO解除が必要です。
+            </p>
+          </div>
+
+          <div id="guideEditorCard" class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5">
+                <span>P.03 流れ・よくある質問</span>
+                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-[#ebe5d8] text-[#5e5648]">PRO</span>
+              </span>
+              <button type="button" data-jump-page="3" class="jump-btn text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-[#f2ede3] text-[#5c5346] cursor-pointer">P.03を表示</button>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">3ステップの流れ（矢印「→」区切り）</label>
+              <input id="inpGuideSteps" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+            </div>
+            <div class="space-y-2">
+              <input id="inpFaq1Q" type="text" placeholder="Q1. 質問" class="w-full px-3 py-1.5 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-semibold" />
+              <input id="inpFaq1A" type="text" placeholder="A1. 回答" class="w-full px-3 py-1.5 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+              <input id="inpFaq2Q" type="text" placeholder="Q2. 質問" class="w-full px-3 py-1.5 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-semibold" />
+              <input id="inpFaq2A" type="text" placeholder="A2. 回答" class="w-full px-3 py-1.5 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+            </div>
+          </div>
+
+          <div id="specialEditorCard" class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5">
+                <span>P.04 お知らせ・限定特典</span>
+                <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-[#ebe5d8] text-[#5e5648]">PRO</span>
+              </span>
+              <button type="button" data-jump-page="4" class="jump-btn text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-[#f2ede3] text-[#5c5346] cursor-pointer">P.04を表示</button>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">お知らせ見出し</label>
+              <input id="inpSpecTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#5e584d] mb-1">本文・アクセス・営業時間</label>
+              <textarea id="inpSpecBody" rows="3" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs leading-relaxed"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">特典・合言葉ラベル</label>
+                <input id="inpSpecCodeLabel" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">コピー用コード</label>
+                <input id="inpSpecCode" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-mono-code" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">裏表紙（リンク集・お問い合わせ）</span>
+              <button type="button" data-jump-page="last" class="jump-btn text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-[#f2ede3] text-[#5c5346] cursor-pointer">裏表紙を表示</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">メインボタン名</label>
+                <input id="inpCtaLabel" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">メインボタンURL</label>
+                <input id="inpCtaUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-mono-code" />
+              </div>
+            </div>
+            <div id="linksEditorList" class="space-y-2"></div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#efebe2]">
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">コピーボタン名</label>
+                <input id="inpCopyLabel" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[#5e584d] mb-1">コピーするID/メール</label>
+                <input id="inpCopyValue" type="text" class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-mono-code" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 3: 箔押し・装丁・PRO ==================== -->
+        <div id="panel-design" class="tab-pane hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">箔押し・装丁テーマ（全8種）</span>
+              <span class="text-[11px] text-[#756e61]">PROテーマも試用可</span>
+            </div>
+            <div id="themeGrid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">しおり紐（スピン）の色</span>
+              <span class="text-[10px] font-mono-code text-[#756e61]">一部PRO</span>
+            </div>
+            <div id="ribbonGrid" class="grid grid-cols-5 gap-2"></div>
+
+            <div class="pt-2 border-t border-[#efebe2] space-y-2">
+              <label class="flex items-center justify-between cursor-pointer py-1">
+                <span class="text-xs text-[#3d3932]">紙めくりサウンド効果（Web Audio）</span>
+                <input id="chkSound" type="checkbox" checked class="w-5 h-5 accent-[#1c1b18]" />
+              </label>
+              <label class="flex items-center justify-between cursor-pointer py-1">
+                <span class="text-xs text-[#3d3932]">和紙・コットン紙の微粒子質感</span>
+                <input id="chkGrain" type="checkbox" checked class="w-5 h-5 accent-[#1c1b18]" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">PRO 拡張・プロ運用機能</span>
+              <span class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#1c1b18] text-[#e6c989]">PRO</span>
+            </div>
+            <label class="flex items-center justify-between cursor-pointer py-1">
+              <span class="text-xs">裏表紙クレジット（Bound with 帖 — JOU）を非表示</span>
+              <input id="chkHideCredit" type="checkbox" class="w-5 h-5 accent-[#1c1b18]" />
+            </label>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#efebe2]">
+              <button id="btnSaveJson" type="button" class="py-2.5 rounded-xl border border-[#d6d0c4] bg-[#faf8f4] hover:bg-[#efebe2] text-xs font-semibold cursor-pointer">
+                JSON保存
+              </button>
+              <label class="py-2.5 rounded-xl border border-[#d6d0c4] bg-[#faf8f4] hover:bg-[#efebe2] text-xs font-semibold text-center cursor-pointer">
+                <span>JSON読込</span>
+                <input id="inpLoadJson" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <button id="btnResetMobile" type="button" class="lg:hidden w-full py-2 rounded-xl border border-[#e4dfd4] text-xs text-[#756e61]">
+              入力内容を初期値に戻す
+            </button>
+          </div>
+
+          <!-- プライバシー・共有URLに関する注意書き -->
+          <div class="bg-white rounded-2xl border border-[#e4dfd4] p-3.5 text-[11px] text-[#6b6458] leading-relaxed">
+            <strong>データの扱いと共有URLについて：</strong>入力された内容や写真はすべてお使いのブラウザ内でのみ処理され、外部サーバーへ送信・保存されません。また、発行された共有URLはURL自体に冊子情報が含まれるため、URLを知る人全員が閲覧できます。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右カラム：3Dページめくりライブプレビュー -->
+    <section
+      id="previewColumn"
+      class="flex lg:col-span-7 xl:col-span-7 jou-desk flex-col items-center justify-between px-4 py-4 sm:p-6 lg:p-8 min-h-[calc(100dvh-130px)] lg:min-h-[620px]"
+    >
+      <div id="viewerTestBar" class="hidden w-full max-w-sm flex items-center justify-between bg-[#1c1b18] text-[#faf8f4] px-3.5 py-2 rounded-xl text-xs shadow-md">
+        <span>受け取り手の画面をテスト表示中</span>
+        <button id="btnExitViewerTest" type="button" class="px-3 py-1 rounded-lg bg-white text-[#1c1b18] font-bold text-[11px] cursor-pointer">
+          ← 編集に戻る
+        </button>
+      </div>
+
+      <div id="proTrialBanner" class="hidden w-full max-w-sm bg-[#1c1b18] text-[#f4efe4] border border-[#c8a662]/70 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] shadow-sm">
+        <span class="truncate">✨ PRO装丁・6P構成を試用中</span>
+        <button id="btnBannerUnlock" type="button" class="px-2.5 py-1 rounded-lg bg-[#d4b068] text-[#171614] font-bold text-[10.5px] shrink-0 cursor-pointer">
+          PRO解除
+        </button>
+      </div>
+
+      <div class="w-full max-w-sm bg-[#faf8f4]/90 backdrop-blur border border-[#d8d1c3] rounded-2xl px-2.5 py-2 flex items-center justify-between gap-2 shadow-xs">
+        <button id="btnPrevPage" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#efebe2] border border-[#d6d0c4] text-xs font-bold text-[#1c1b18] cursor-pointer disabled:opacity-35">
+          ← 戻る
+        </button>
+        <div id="pageDotsWrap" class="flex items-center gap-1.5"></div>
+        <button id="btnNextPage" type="button" class="px-3 py-1.5 rounded-xl bg-[#1c1b18] hover:bg-[#33302a] text-white text-xs font-bold cursor-pointer disabled:opacity-35">
+          めくる →
+        </button>
+      </div>
+
+      <div class="my-auto py-3 w-full flex items-center justify-center">
+        <div id="bookStage" class="book-stage">
+          <div class="book-thickness"></div>
+          <div id="bookRibbon" class="book-ribbon"></div>
+          <div id="bookStack" class="book-stack"></div>
+        </div>
+      </div>
+
+      <div class="w-full max-w-sm space-y-2.5 text-center">
+        <div class="flex items-center justify-center gap-3 text-[11px] font-mono-code text-[#5c5549]">
+          <span id="lblPageStatus">COVER / 1 of 4</span>
+          <span>・</span>
+          <button id="btnToggleSoundQuick" type="button" class="underline cursor-pointer">紙めくり音: ON</button>
+        </div>
+
+        <div id="studioQuickShare">
+          <button
+            id="btnQuickShareBottom"
+            type="button"
+            class="w-full py-3 px-4 rounded-2xl bg-[#9e2a2b] hover:bg-[#821f22] text-[#fff6f5] text-xs sm:text-sm font-bold shadow-md flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>📖 完成した小冊子をURL公開・PNG書き出し</span>
+          </button>
+        </div>
+
+        <p id="studioDesktopTip" class="hidden lg:block text-[11px] text-[#5e584d]">
+          左右スワイプ・表紙タップ・上のボタンで実際の3Dページめくりを体験できます。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- スマホ下部固定ナビ -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#faf8f4]/95 backdrop-blur border-t border-[#ded8cc] mobile-bottom-nav">
+    <div class="grid grid-cols-5 gap-1 px-2 pt-1.5">
+      <button type="button" data-mob-nav="preview" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold bg-[#1c1b18] text-white">
+        <span class="text-sm leading-none mb-0.5">📖</span>
+        <span>小冊子</span>
+      </button>
+      <button type="button" data-mob-nav="basic" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-[#5e584d]">
+        <span class="text-sm leading-none mb-0.5">✏️</span>
+        <span>表紙</span>
+      </button>
+      <button type="button" data-mob-nav="pages" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-[#5e584d]">
+        <span class="text-sm leading-none mb-0.5">📑</span>
+        <span>中身</span>
+      </button>
+      <button type="button" data-mob-nav="design" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-[#5e584d]">
+        <span class="text-sm leading-none mb-0.5">🎨</span>
+        <span>装丁</span>
+      </button>
+      <button type="button" data-mob-nav="share" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-[#9e2a2b]">
+        <span class="text-sm leading-none mb-0.5">🚀</span>
+        <span>公開</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PRO解除モーダル -->
+  <div id="proModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-[2px] items-center justify-center p-4">
+    <div class="bg-[#faf8f4] border border-[#d6cfc0] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-mono-code tracking-wider uppercase text-[#8c6b32]">JOU PRO LICENSE</span>
+          <h2 class="font-mincho font-bold text-lg text-[#1c1b18] mt-0.5">『帖 — JOU』PRO版を解除</h2>
+        </div>
+        <button id="btnCloseProModal" type="button" class="w-8 h-8 rounded-lg border border-[#d6d0c4] bg-white text-sm font-bold cursor-pointer">×</button>
+      </div>
+
+      <div class="bg-white border border-[#e5dfd3] rounded-xl p-3.5 text-xs text-[#4a463e] space-y-1.5 leading-relaxed">
+        <div class="font-bold text-[#1c1b18]">PRO版（買い切りパス）で解放される7大機能</div>
+        <ul class="list-disc list-inside space-y-1 text-[11px]">
+          <li><strong>全6ページ完全冊子モード</strong>（依頼ガイド＆Q&amp;A＋お知らせ特典ページ）</li>
+          <li><strong>全8種の箔押し職人装丁</strong>（漆黒×本金箔・深緑×真鍮・灰桜×銀箔など）</li>
+          <li><strong>Instagram／X用 全ページ連番PNG一括書き出し</strong></li>
+          <li><strong>独自URL公開用「完全単一HTML」書き出し</strong></li>
+          <li>プロフィール写真・ロゴ埋め込み ＆ メニュー最大5件</li>
+          <li>裏表紙クレジット（Bound with 帖 — JOU）完全非表示</li>
+          <li>JSONバックアップ保存／読込 ＆ 個展・図録プリセット</li>
+        </ul>
+        <div class="pt-2">
+          <a
+            href="https://note.com/masa_ai25/n/n8f8dbcd856e3"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block w-full py-2.5 px-3 rounded-xl bg-[#1c1b18] hover:bg-[#33302a] text-[#e6c989] text-center text-xs font-bold"
+          >
+            買い切り共通PROパスコードを入手する（note） ↗
+          </a>
+        </div>
+      </div>
+
+      <form id="proForm" class="space-y-2.5">
+        <div>
+          <label for="inpPasscode" class="block text-xs font-bold mb-1">購入済みパスコードを入力</label>
+          <input
+            id="inpPasscode"
+            type="text"
+            autocomplete="off"
+            placeholder="JOU-XXXX-XXXX"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#cfc8ba] bg-white text-sm font-mono-code tracking-wider uppercase"
+          />
+          <p class="text-[11px] text-[#756e61] mt-1">※CreativeLA「全ツール共通PROパス（CLA-ALL-XXXX）」もそのまま入力できます。</p>
+          <p id="proFeedback" class="text-xs mt-1 min-h-[1rem] text-[#9e2a2b]"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="btnCancelPro" class="px-4 py-2 rounded-xl border border-[#d6d0c4] bg-white text-xs font-semibold cursor-pointer">閉じる</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#9e2a2b] hover:bg-[#821f22] text-white text-xs font-bold cursor-pointer">解除する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 公開・画像書き出し・単一HTMLモーダル -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-[2px] items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-[#faf8f4] border-t sm:border border-[#d6cfc0] rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-mono-code tracking-wider uppercase text-[#8c6b32]">PUBLISH &amp; EXPORT</span>
+          <h2 class="font-mincho font-bold text-base sm:text-lg text-[#1c1b18] mt-0.5">小冊子を公開・書き出し</h2>
+        </div>
+        <button id="btnCloseShareModal" type="button" class="w-8 h-8 rounded-full border border-[#d6d0c4] bg-white text-sm font-bold cursor-pointer">×</button>
+      </div>
+
+      <div id="shareProLockNotice" class="hidden bg-[#fdf3f2] border border-[#e6b8b8] rounded-xl p-3 text-xs text-[#7a1e1f] space-y-2">
+        <div class="font-bold">現在PRO限定の装丁・6ページ構成・項目が選択されています</div>
+        <p class="text-[11px] leading-relaxed">そのまま書き出すにはPRO解除が必要です。無料範囲のまま書き出す場合は、下のボタンから無料設定に自動調整できます。</p>
+        <div class="flex gap-2">
+          <button id="btnShareUnlockNow" type="button" class="flex-1 py-2 rounded-lg bg-[#9e2a2b] text-white font-bold text-[11px] cursor-pointer">PRO解除へ</button>
+          <button id="btnDowngradeFree" type="button" class="flex-1 py-2 rounded-lg bg-white border border-[#d9b2b2] text-[#7a1e1f] font-bold text-[11px] cursor-pointer">無料範囲に調整</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#eae4d7] rounded-xl">
+        <button type="button" data-share-tab="url" class="share-tab-btn py-2 px-2 rounded-lg text-xs font-bold bg-white text-[#1c1b18] shadow-2xs cursor-pointer">
+          動くURL公開
+        </button>
+        <button type="button" data-share-tab="png" class="share-tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-[#5e584d] cursor-pointer">
+          SNS画像PNG
+        </button>
+        <button type="button" data-share-tab="html" class="share-tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-[#5e584d] cursor-pointer">
+          単一HTML <span class="text-[9px] font-mono-code">PRO</span>
+        </button>
+      </div>
+
+      <!-- ① 動くURL公開 -->
+      <div id="sharePane-url" class="share-pane space-y-3">
+        <div class="bg-white border border-[#e4dfd4] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold">X・Instagramプロフィールに貼れる動くURL</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">スマホ完結</span>
+          </div>
+          <p class="text-[11px] text-[#575248] leading-relaxed">
+            ファイル保存不要。発行されたURLをSNSのプロフィールやLINEに貼るだけで、相手が開くと全画面でページがめくれる小冊子が表示されます。<br />
+            <span class="text-[10.5px] text-[#756e61]">※URL自体に冊子情報が含まれるため、URLを知る人全員が閲覧できます。</span>
+          </p>
+          <button id="btnNativeShare" type="button" class="w-full py-3 rounded-xl bg-[#9e2a2b] hover:bg-[#821f22] text-white text-xs sm:text-sm font-bold cursor-pointer">
+            LINE・SNSで送る（共有メニュー）
+          </button>
+          <button id="btnCopyShareUrl" type="button" class="w-full py-2.5 rounded-xl bg-[#1c1b18] hover:bg-[#33302a] text-white text-xs font-bold cursor-pointer">
+            小冊子URLをコピーする
+          </button>
+          <input id="inpShareUrl" type="text" readonly class="w-full px-3 py-2 rounded-xl border border-[#d6d0c4] bg-[#fcfbf8] text-[10.5px] font-mono-code text-[#4a463e]" />
+          <button id="btnTestViewer" type="button" class="w-full py-2 rounded-xl border border-[#cfc8ba] bg-[#faf8f4] hover:bg-[#efebe2] text-xs font-semibold cursor-pointer">
+            受け取り手の画面を今すぐテスト表示する
+          </button>
+        </div>
+      </div>
+
+      <!-- ② SNS用高解像度PNG書き出し -->
+      <div id="sharePane-png" class="share-pane hidden space-y-3">
+        <div class="bg-white border border-[#e4dfd4] rounded-2xl p-4 space-y-3">
+          <div class="text-xs font-bold">SNS投稿用 高解像度PNG（1080×1350）</div>
+          <p class="text-[11px] text-[#575248] leading-relaxed">
+            表紙〜主要ページをまとめたダイジェスト画像は無料保存OK（スマホは長押しでも写真保存可）。PRO版なら<strong>全ページを1枚ずつInstagram/Xカルーセル用に連番一括書き出し</strong>できます。
+          </p>
+          <div class="rounded-xl overflow-hidden border border-[#ded8cc] bg-[#efeae0] p-2 flex justify-center">
+            <img id="imgDigestPreview" alt="小冊子ダイジェスト画像" class="max-h-64 w-auto rounded-lg shadow-xs" />
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <button id="btnDownloadDigestPng" type="button" class="w-full py-2.5 rounded-xl border border-[#1c1b18] bg-white hover:bg-[#f4f1ea] text-[#1c1b18] text-xs font-bold cursor-pointer">
+              ダイジェスト1枚PNGを保存（無料）
+            </button>
+            <button id="btnBatchCarouselPng" type="button" class="w-full py-3 rounded-xl bg-[#1c1b18] hover:bg-[#33302a] text-[#e6c989] text-xs font-bold cursor-pointer flex items-center justify-center gap-2">
+              <span>全ページを個別スライドPNGで一括保存（インスタ・X用）</span>
+              <span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-[#d4b068] text-[#171614]">PRO</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 独自ドメイン公開用 完全単一HTML (PRO) -->
+      <div id="sharePane-html" class="share-pane hidden space-y-3">
+        <div class="bg-white border border-[#e4dfd4] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">独自公開用・完全単一HTML書き出し</span>
+            <span class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-[#1c1b18] text-[#e6c989]">PRO限定</span>
+          </div>
+          <p class="text-[11px] text-[#575248] leading-relaxed">
+            アップロードしたプロフィール写真も含めて1枚の `.html` ファイルに完全収録。Cloudflare Pages等にアップロードすれば、<strong>短く美しい独自URL</strong>で自分だけの公式プロフィール帳として永続公開できます。
+          </p>
+          <button id="btnDownloadHtml" type="button" class="w-full py-3 rounded-xl bg-[#1c1b18] hover:bg-[#33302a] text-[#e6c989] text-xs font-bold cursor-pointer">
+            完全単一HTML（.html）を書き出す
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 個別PROコード（ランダム英数字） ＋ 全ツール共通PROパス対応
+      const VALID_PASSCODES = ['JOU-R7K4-P9N2', 'CLA-ALL-2026'];
+      const STATE_KEY = 'jou_studio_state_v1';
+      const PRO_KEY = 'jou_pro_unlocked_v1';
+      const FALLBACK_BASE_URL = 'https://jou-studio.creativela.workers.dev/';
+
+      const THEMES = [
+        {
+          id: 'kinari',
+          name: '生成り×朱印',
+          free: true,
+          deskBg: '#eae4d7',
+          coverBg: '#f6f1e6',
+          coverInk: '#1f1c18',
+          coverFoil: '#9e2a2b',
+          coverBorder: '#cfc4af',
+          pageBg: '#fcfaf4',
+          pageAlt: '#f3ede1',
+          pageInk: '#1f1c18',
+          pageMuted: '#6d6558',
+          pageAccent: '#9e2a2b',
+          pageAccentInk: '#ffffff',
+          pageLine: '#ded5c3',
+        },
+        {
+          id: 'shirogane',
+          name: '白銀×群青',
+          free: true,
+          deskBg: '#e6ebf3',
+          coverBg: '#203252',
+          coverInk: '#f4f7fc',
+          coverFoil: '#c8d7f0',
+          coverBorder: '#3a5078',
+          pageBg: '#ffffff',
+          pageAlt: '#f1f4fa',
+          pageInk: '#161e2e',
+          pageMuted: '#5a667d',
+          pageAccent: '#234075',
+          pageAccentInk: '#ffffff',
+          pageLine: '#d2dbe8',
+        },
+        {
+          id: 'shikkoku',
+          name: '漆黒×本金箔',
+          free: false,
+          deskBg: '#161618',
+          coverBg: '#141416',
+          coverInk: '#f5f0e6',
+          coverFoil: '#d8b467',
+          coverBorder: '#473e2b',
+          pageBg: '#1d1e22',
+          pageAlt: '#26272c',
+          pageInk: '#f3efe6',
+          pageMuted: '#a69f91',
+          pageAccent: '#d8b467',
+          pageAccentInk: '#141416',
+          pageLine: '#38342a',
+        },
+        {
+          id: 'shinryoku',
+          name: '深緑×真鍮箔',
+          free: false,
+          deskBg: '#dde6e2',
+          coverBg: '#19352f',
+          coverInk: '#f2f6f4',
+          coverFoil: '#d1b374',
+          coverBorder: '#33574f',
+          pageBg: '#f8fbfa',
+          pageAlt: '#eaf2ef',
+          pageInk: '#172925',
+          pageMuted: '#536b65',
+          pageAccent: '#215449',
+          pageAccentInk: '#ffffff',
+          pageLine: '#c9dbd5',
+        },
+        {
+          id: 'haizakura',
+          name: '灰桜×銀箔',
+          free: false,
+          deskBg: '#efe6ea',
+          coverBg: '#5e3c4a',
+          coverInk: '#fdf7f9',
+          coverFoil: '#e8ced8',
+          coverBorder: '#7d5666',
+          pageBg: '#fdf9fa',
+          pageAlt: '#f4eaee',
+          pageInk: '#2b1e24',
+          pageMuted: '#755c66',
+          pageAccent: '#7c465c',
+          pageAccentInk: '#ffffff',
+          pageLine: '#e3cfd7',
+        },
+        {
+          id: 'kohaku',
+          name: '琥珀×古書革',
+          free: false,
+          deskBg: '#ece2d2',
+          coverBg: '#4a311c',
+          coverInk: '#fbf4e8',
+          coverFoil: '#dfb874',
+          coverBorder: '#6b4a2e',
+          pageBg: '#fcf7ee',
+          pageAlt: '#f1e6d4',
+          pageInk: '#2b1e11',
+          pageMuted: '#735a40',
+          pageAccent: '#8f551d',
+          pageAccentInk: '#ffffff',
+          pageLine: '#decab0',
+        },
+        {
+          id: 'kokihi',
+          name: '深緋×黒漆',
+          free: false,
+          deskBg: '#efe4e3',
+          coverBg: '#6e1c1e',
+          coverInk: '#fdf5f4',
+          coverFoil: '#e6c583',
+          coverBorder: '#8f3033',
+          pageBg: '#fdf9f8',
+          pageAlt: '#f5e8e7',
+          pageInk: '#291516',
+          pageMuted: '#784e50',
+          pageAccent: '#992427',
+          pageAccentInk: '#ffffff',
+          pageLine: '#e4c7c5',
+        },
+        {
+          id: 'aizome',
+          name: '藍染×白金',
+          free: false,
+          deskBg: '#192233',
+          coverBg: '#131d30',
+          coverInk: '#eef2f9',
+          coverFoil: '#d4be8a',
+          coverBorder: '#344769',
+          pageBg: '#1e2a40',
+          pageAlt: '#273652',
+          pageInk: '#eef2f9',
+          pageMuted: '#9eb0cc',
+          pageAccent: '#d4be8a',
+          pageAccentInk: '#131d30',
+          pageLine: '#3d5073',
+        },
+      ];
+
+      const RIBBONS = [
+        { id: 'crimson', name: '茜', color: '#9e2a2b', free: true },
+        { id: 'gold', name: '金茶', color: '#b58d3d', free: true },
+        { id: 'navy', name: '勝色', color: '#243a63', free: false },
+        { id: 'forest', name: '常磐', color: '#265949', free: false },
+        { id: 'plum', name: '蘇芳', color: '#783c54', free: false },
+      ];
+
+      const PRESETS = {
+        creator: {
+          preset: 'creator',
+          themeId: 'kinari',
+          ribbonId: 'crimson',
+          fullBook: false,
+          coverEyebrow: 'PORTFOLIO & PROFILE BOOK',
+          coverCrest: '栞',
+          coverTitle: '白石 栞 作品帖',
+          coverSub: 'Editorial Designer & Illustrator',
+          coverTagline: '静かな余白と、伝わる紙面設計。',
+          coverEdition: 'EDITION 2026',
+          profName: '白石 栞（Shiori）',
+          profStatus: '来月着手分 受付中',
+          profBio: '個人クリエイター・お店のための料金表、Webツール、装丁デザインを制作しています。丁寧なヒアリングと端正な文字組が得意です。',
+          profTags: '実績 45件以上、返信 24h以内、商用対応可',
+          worksHeading: '制作メニュー・実績目安',
+          works: [
+            { title: 'SNS固定・案内ビジュアル制作', price: '¥8,000〜', desc: 'X固定・note見出し・告知画像を統一感ある装丁で設計' },
+            { title: 'ブランドロゴ＆名刺デザイン', price: '¥22,000〜', desc: 'ロゴ3案提案・紙名刺入稿データ＋デジタル名刺付き' },
+            { title: 'Web小冊子・特設ページ制作', price: '¥38,000〜', desc: 'スマホ完結で魅せるブランド紹介・イベント案内ページ' },
+          ],
+          guideSteps: 'DM・フォーム相談 → お見積り・着手 → ラフ確認・納品',
+          faq1Q: '初めての依頼でも相談できますか？',
+          faq1A: 'もちろんです。用途とご予算の目安だけお伝えいただければ構成からご提案します。',
+          faq2Q: '納期の目安と修正回数は？',
+          faq2A: '通常7〜14日ほどで初稿提出、無料修正は2回まで承っております。',
+          specTitle: '今月のご相談枠・初回特典',
+          specBody: '現在、翌月納品分のご依頼を2枠限定で受け付けております。お問い合わせ時に下記コードをお伝えいただくと、SNSリサイズ画像を1点無料でお付けします。',
+          specCodeLabel: '合言葉コード',
+          specCode: 'JOU-2026',
+          ctaLabel: '制作のご相談・お見積りへ',
+          ctaUrl: 'https://example.com',
+          links: [
+            { label: 'X（旧Twitter）実績一覧', url: 'https://x.com' },
+            { label: 'note 制作記・ツール一覧', url: 'https://note.com' },
+            { label: 'ポートフォリオサイト', url: 'https://example.com' },
+          ],
+          copyLabel: 'メールアドレスをコピー',
+          copyValue: 'hello@shiori-studio.jp',
+        },
+        shop: {
+          preset: 'shop',
+          themeId: 'shirogane',
+          ribbonId: 'gold',
+          fullBook: false,
+          coverEyebrow: 'OFFICIAL DIGITAL PAMPHLET',
+          coverCrest: '茶',
+          coverTitle: '珈琲と焼菓子 蒼庵',
+          coverSub: 'Specialty Coffee & Baked Sweets',
+          coverTagline: '季節のうつろいを、一杯の珈琲と。',
+          coverEdition: 'AUTUMN / WINTER',
+          profName: '珈琲と焼菓子 蒼庵',
+          profStatus: '11:00–19:00（水曜定休）',
+          profBio: '自家焙煎の浅煎り珈琲と、毎朝焼き上げるフィナンシェや季節のタルトをご用意しております。静かな読書や午後のひと休みにどうぞ。',
+          profTags: '自家焙煎、焼菓子テイクアウト可、席予約OK',
+          worksHeading: '定番メニュー・お品書き',
+          works: [
+            { title: '季節のハンドドリップ珈琲', price: '¥680', desc: '常時4種のシングルオリジンからお好みに合わせて抽出' },
+            { title: '焦がしバターの焼きたてフィナンシェ', price: '¥360', desc: '外は香ばしく中はしっとり。お土産用の箱詰めも好評です' },
+            { title: '季節果実のタルト＆珈琲セット', price: '¥1,280', desc: '午後のお茶時間に一番人気の限定ペアリングセット' },
+          ],
+          guideSteps: 'Webまたはお電話で予約 → ご来店・ご案内 → テイクアウトも可',
+          faq1Q: 'お席の予約や取り置きはできますか？',
+          faq1A: '前日18時まで予約フォームまたはInstagram DMにて承っております。',
+          faq2Q: 'キャッシュレス決済は使えますか？',
+          faq2A: '各種クレジットカード・交通系IC・PayPayに対応しております。',
+          specTitle: 'ご提示特典・アクセス案内',
+          specBody: '表参道駅 A4出口より徒歩4分。お会計時にこのデジタルパンフレットの合言葉をご提示いただくと、焼菓子1点を100円引きいたします。',
+          specCodeLabel: '店頭提示コード',
+          specCode: 'SOAN-CAFE',
+          ctaLabel: 'お席の予約・取り置きフォーム',
+          ctaUrl: 'https://example.com',
+          links: [
+            { label: 'Googleマップで場所を見る', url: 'https://maps.google.com' },
+            { label: 'Instagram（今週の焼菓子）', url: 'https://instagram.com' },
+            { label: 'オンラインショップ（珈琲豆）', url: 'https://example.com' },
+          ],
+          copyLabel: '店舗住所をコピー',
+          copyValue: '東京都港区南青山 3-12-8 1F',
+        },
+        event: {
+          preset: 'event',
+          themeId: 'shikkoku',
+          ribbonId: 'crimson',
+          fullBook: true,
+          coverEyebrow: 'EXHIBITION CATALOG 2026',
+          coverCrest: '展',
+          coverTitle: '静かな紙と光の小展覧会',
+          coverSub: 'Paper Craft, Typography & Digital Art',
+          coverTagline: '触れる記憶を、掌の小さな本に。',
+          coverEdition: 'DEC 18 – DEC 24',
+          profName: '企画展 実行委員会',
+          profStatus: '入場無料・予約優先',
+          profBio: '和紙の質感とデジタル表現の交差点を探る7日間の企画展です。会場では活版印刷のポストカードや限定ZINEの販売も行います。',
+          profTags: '入場無料、写真撮影OK、限定ZINE頒布',
+          worksHeading: '展示の見どころ・会場頒布品',
+          works: [
+            { title: '第1室：活版と和紙のタイポグラフィ', price: '展示', desc: '越前和紙に刷り上げた新作ポスター12点を一挙公開' },
+            { title: '第2室：動くデジタル装丁体験コーナー', price: '体験無料', desc: 'スマホで触れて遊べるインタラクティブ紙面アートを展示' },
+            { title: '会場限定・箔押し図録小冊子（32P）', price: '¥1,500', desc: '展示全作品と制作解説を収録したシリアルナンバー入り図録' },
+            { title: '作家在廊トーク＆サイン会', price: '参加無料', desc: '土日15:00より30分ほど会場内にてミニトークを開催' },
+          ],
+          guideSteps: '事前予約（任意） → 受付で本冊子を提示 → 会場内を自由鑑賞',
+          faq1Q: '予約なしでも入場できますか？',
+          faq1A: 'はい、当日そのままご来場いただけます。混雑時のみ予約の方を優先案内します。',
+          faq2Q: '会場内での写真撮影・SNS投稿は可能ですか？',
+          faq2A: 'フラッシュなしでの静止画撮影・SNSシェアを歓迎しております。',
+          specTitle: '来場特典ステッカー引き換え',
+          specBody: '会場受付にて本冊子の画面をご提示いただいた方に、箔押し仕様の記念しおりを1枚プレゼントいたします（各日先着30名様）。',
+          specCodeLabel: '受付提示コード',
+          specCode: 'EXHIBITION-VIP',
+          ctaLabel: '来場予約・タイムテーブルを見る',
+          ctaUrl: 'https://example.com',
+          links: [
+            { label: '会場アクセス（Googleマップ）', url: 'https://maps.google.com' },
+            { label: '公式X（開催速報・在庫情報）', url: 'https://x.com' },
+            { label: 'オンライン図録予約ページ', url: 'https://example.com' },
+          ],
+          copyLabel: '公式ハッシュタグをコピー',
+          copyValue: '#静かな紙と光の小展覧会',
+        },
+      };
+
+      let isPro = false;
+      try {
+        isPro = localStorage.getItem(PRO_KEY) === 'true';
+      } catch (e) {}
+
+      let state = createPreset('creator');
+      try {
+        const saved = localStorage.getItem(STATE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') {
+            state = Object.assign(createPreset(parsed.preset || 'creator'), parsed);
+          }
+        }
+      } catch (e) {}
+
+      let currentPage = 0;
+      let activeTab = 'basic';
+      let mobileView = 'preview';
+      let isViewerMode = false;
+      let viewerBackupState = null;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function createPreset(key) {
+        const p = PRESETS[key] || PRESETS.creator;
+        return {
+          ...JSON.parse(JSON.stringify(p)),
+          grain: true,
+          hideCredit: false,
+          avatarData: '',
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const area = document.getElementById('toastArea');
+        if (!area) return;
+        area.innerHTML = `<div class="bg-[#1c1b18] text-[#faf8f4] px-4 py-2.5 rounded-2xl text-xs font-medium shadow-xl text-center lg:text-left">${escapeHtml(msg)}</div>`;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { area.innerHTML = ''; }, 2500);
+      }
+
+      function escapeHtml(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+      }
+
+      function playPageFlipSound() {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return;
+          if (!audioCtx) audioCtx = new AudioCtor();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const dur = 0.14;
+          const sr = audioCtx.sampleRate;
+          const buf = audioCtx.createBuffer(1, Math.floor(sr * dur), sr);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) {
+            const env = Math.sin((i / data.length) * Math.PI);
+            data[i] = (Math.random() * 2 - 1) * env * 0.22;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1400, audioCtx.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(2600, audioCtx.currentTime + dur);
+          filter.Q.value = 1.4;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      }
+
+      function getActiveTheme() {
+        return THEMES.find((t) => t.id === state.themeId) || THEMES[0];
+      }
+
+      function getActiveRibbon() {
+        return RIBBONS.find((r) => r.id === state.ribbonId) || RIBBONS[0];
+      }
+
+      function getPageList() {
+        const list = [
+          { key: 'cover', label: '表紙' },
+          { key: 'profile', label: '01' },
+          { key: 'works', label: '02' },
+        ];
+        if (state.fullBook) {
+          list.push({ key: 'guide', label: '03' });
+          list.push({ key: 'special', label: '04' });
+        }
+        list.push({ key: 'back', label: '裏' });
+        return list;
+      }
+
+      function isUsingProFeatures() {
+        if (isPro) return false;
+        const th = getActiveTheme();
+        const rb = getActiveRibbon();
+        if (th && !th.free) return true;
+        if (rb && !rb.free) return true;
+        if (state.fullBook) return true;
+        if (state.hideCredit) return true;
+        if (state.avatarData) return true;
+        if (Array.isArray(state.works) && state.works.length > 3) return true;
+        if (state.preset === 'event') return true;
+        return false;
+      }
+
+      function getPublicBaseUrl() {
+        const href = window.location.href || '';
+        return /^https?:\/\//i.test(href) ? href.split('#')[0] : FALLBACK_BASE_URL;
+      }
+
+      function bytesToB64Url(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function b64UrlToBytes(str) {
+        let b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function packPayload() {
+        return JSON.stringify({
+          v: 1,
+          t: state.themeId,
+          r: state.ribbonId,
+          f: state.fullBook ? 1 : 0,
+          g: state.grain ? 1 : 0,
+          hc: state.hideCredit && isPro ? 1 : 0,
+          ce: state.coverEyebrow,
+          cc: state.coverCrest,
+          ct: state.coverTitle,
+          cs: state.coverSub,
+          cg: state.coverTagline,
+          cd: state.coverEdition,
+          pn: state.profName,
+          ps: state.profStatus,
+          pb: state.profBio,
+          pt: state.profTags,
+          wh: state.worksHeading,
+          w: (state.works || []).slice(0, isPro ? 5 : 3),
+          gs: state.guideSteps,
+          f1q: state.faq1Q,
+          f1a: state.faq1A,
+          f2q: state.faq2Q,
+          f2a: state.faq2A,
+          st: state.specTitle,
+          sb: state.specBody,
+          sl: state.specCodeLabel,
+          sc: state.specCode,
+          cl: state.ctaLabel,
+          cu: state.ctaUrl,
+          l: (state.links || []).slice(0, 4),
+          cpl: state.copyLabel,
+          cpv: state.copyValue,
+        });
+      }
+
+      function unpackPayload(jsonStr) {
+        const d = JSON.parse(jsonStr);
+        if (!d || d.v !== 1) return null;
+        return {
+          preset: 'creator',
+          themeId: d.t || 'kinari',
+          ribbonId: d.r || 'crimson',
+          fullBook: Boolean(d.f),
+          grain: d.g !== 0,
+          hideCredit: Boolean(d.hc),
+          viewerCreditHidden: Boolean(d.hc),
+          avatarData: '',
+          coverEyebrow: d.ce || '',
+          coverCrest: d.cc || '帖',
+          coverTitle: d.ct || '',
+          coverSub: d.cs || '',
+          coverTagline: d.cg || '',
+          coverEdition: d.cd || '',
+          profName: d.pn || '',
+          profStatus: d.ps || '',
+          profBio: d.pb || '',
+          profTags: d.pt || '',
+          worksHeading: d.wh || '',
+          works: Array.isArray(d.w) ? d.w : [],
+          guideSteps: d.gs || '',
+          faq1Q: d.f1q || '',
+          faq1A: d.f1a || '',
+          faq2Q: d.f2q || '',
+          faq2A: d.f2a || '',
+          specTitle: d.st || '',
+          specBody: d.sb || '',
+          specCodeLabel: d.sl || '',
+          specCode: d.sc || '',
+          ctaLabel: d.cl || '',
+          ctaUrl: d.cu || '',
+          links: Array.isArray(d.l) ? d.l : [],
+          copyLabel: d.cpl || '',
+          copyValue: d.cpv || '',
+        };
+      }
+
+      async function buildShareUrl() {
+        const base = getPublicBaseUrl();
+        const bytes = new TextEncoder().encode(packPayload());
+        const plain = 'j.' + bytesToB64Url(bytes);
+        if (typeof CompressionStream === 'function') {
+          try {
+            const cs = new CompressionStream('deflate-raw');
+            const [, buf] = await Promise.all([
+              (async () => {
+                const w = cs.writable.getWriter();
+                await w.write(bytes);
+                await w.close();
+              })(),
+              new Response(cs.readable).arrayBuffer(),
+            ]);
+            const comp = 'z.' + bytesToB64Url(new Uint8Array(buf));
+            if (comp.length < plain.length) return `${base}#j=${comp}`;
+          } catch (e) {}
+        }
+        return `${base}#j=${plain}`;
+      }
+
+      async function decodeHash(hashStr) {
+        if (!hashStr || !hashStr.startsWith('#j=')) return null;
+        const code = decodeURIComponent(hashStr.slice(3));
+        if (code.startsWith('z.') && typeof DecompressionStream === 'function') {
+          const bytes = b64UrlToBytes(code.slice(2));
+          const ds = new DecompressionStream('deflate-raw');
+          const [, buf] = await Promise.all([
+            (async () => {
+              const w = ds.writable.getWriter();
+              await w.write(bytes);
+              await w.close();
+            })(),
+            new Response(ds.readable).arrayBuffer(),
+          ]);
+          return unpackPayload(new TextDecoder().decode(buf));
+        }
+        if (code.startsWith('j.')) {
+          return unpackPayload(new TextDecoder().decode(b64UrlToBytes(code.slice(2))));
+        }
+        return null;
+      }
+
+      function renderBook() {
+        const th = getActiveTheme();
+        const rb = getActiveRibbon();
+        const rs = document.documentElement.style;
+
+        rs.setProperty('--desk-bg', th.deskBg);
+        rs.setProperty('--cover-bg', th.coverBg);
+        rs.setProperty('--cover-ink', th.coverInk);
+        rs.setProperty('--cover-foil', th.coverFoil);
+        rs.setProperty('--cover-border', th.coverBorder);
+        rs.setProperty('--page-bg', th.pageBg);
+        rs.setProperty('--page-alt', th.pageAlt);
+        rs.setProperty('--page-ink', th.pageInk);
+        rs.setProperty('--page-muted', th.pageMuted);
+        rs.setProperty('--page-accent', th.pageAccent);
+        rs.setProperty('--page-accent-ink', th.pageAccentInk);
+        rs.setProperty('--page-line', th.pageLine);
+        rs.setProperty('--ribbon-color', rb.color);
+
+        const pages = getPageList();
+        if (currentPage >= pages.length) currentPage = pages.length - 1;
+        if (currentPage < 0) currentPage = 0;
+
+        const stack = document.getElementById('bookStack');
+        const grainClass = state.grain ? 'paper-grain' : '';
+        const hideCreditNow = Boolean((state.hideCredit && isPro) || state.viewerCreditHidden);
+
+        const tagsArr = String(state.profTags || '')
+          .split(/[、,\/]/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .slice(0, 3);
+
+        const stepsArr = String(state.guideSteps || '')
+          .split(/[→>＞]/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .slice(0, 3);
+
+        const sheetsHtml = pages
+          .map((pg, idx) => {
+            const zIndex = pages.length - idx;
+            const turnedClass = idx < currentPage ? 'is-turned' : '';
+            const isCover = pg.key === 'cover';
+            let bodyHtml = '';
+
+            if (pg.key === 'cover') {
+              bodyHtml = `
+                <div class="cover-foil-sheen"></div>
+                <div class="sheet-inner text-center">
+                  <div class="pt-2 space-y-2">
+                    <div class="text-[9.5px] font-mono-code tracking-[0.24em] uppercase" style="color: var(--cover-foil); opacity: 0.9;">
+                      ${escapeHtml(state.coverEyebrow)}
+                    </div>
+                    <div class="w-10 h-[1px] mx-auto" style="background: var(--cover-foil); opacity: 0.65;"></div>
+                  </div>
+
+                  <div class="my-auto py-3 space-y-4">
+                    ${
+                      state.avatarData
+                        ? `<div class="w-20 h-20 rounded-full mx-auto overflow-hidden border-2 shadow-md" style="border-color: var(--cover-foil);">
+                            <img src="${state.avatarData}" alt="プロフィール写真" class="w-full h-full object-cover" />
+                          </div>`
+                        : `<div class="w-16 h-16 rounded-full mx-auto border-2 flex items-center justify-center font-mincho font-bold text-2xl shadow-sm" style="border-color: var(--cover-foil); color: var(--cover-foil);">
+                            ${escapeHtml(state.coverCrest || '帖')}
+                          </div>`
+                    }
+                    <div class="space-y-1.5 px-2">
+                      <h1 class="font-mincho font-bold text-2xl tracking-wider leading-snug break-words" style="color: var(--cover-ink);">
+                        ${escapeHtml(state.coverTitle || '作品帖')}
+                      </h1>
+                      <p class="text-[11px] font-mono-code tracking-wider opacity-80" style="color: var(--cover-foil);">
+                        ${escapeHtml(state.coverSub)}
+                      </p>
+                    </div>
+                    ${
+                      state.coverTagline
+                        ? `<div class="inline-block px-3.5 py-1.5 rounded-full text-[11px] border" style="border-color: var(--cover-border); color: var(--cover-ink); background: rgba(255,255,255,0.06);">
+                            ${escapeHtml(state.coverTagline)}
+                          </div>`
+                        : ''
+                    }
+                  </div>
+
+                  <div class="pb-1 flex items-center justify-between text-[10px] font-mono-code" style="color: var(--cover-foil); opacity: 0.85;">
+                    <span>${escapeHtml(state.coverEdition)}</span>
+                    <span>TAP / SWIPE TO OPEN →</span>
+                  </div>
+                </div>
+              `;
+            } else if (pg.key === 'profile') {
+              bodyHtml = `
+                <div class="sheet-inner">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--page-line);">
+                      <span class="text-[10px] font-mono-code tracking-[0.2em]" style="color: var(--page-accent);">P.01  PROFILE</span>
+                      ${
+                        state.profStatus
+                          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--page-accent); color: var(--page-accent-ink);">${escapeHtml(state.profStatus)}</span>`
+                          : ''
+                      }
+                    </div>
+
+                    <div class="flex items-center gap-3 pt-1">
+                      ${
+                        state.avatarData
+                          ? `<img src="${state.avatarData}" alt="アイコン" class="w-14 h-14 rounded-full object-cover border shrink-0" style="border-color: var(--page-line);" />`
+                          : `<div class="w-12 h-12 rounded-xl flex items-center justify-center font-mincho font-bold text-lg shrink-0 border" style="background: var(--page-alt); border-color: var(--page-line); color: var(--page-accent);">${escapeHtml(state.coverCrest || '帖')}</div>`
+                      }
+                      <div class="min-w-0">
+                        <h2 class="font-mincho font-bold text-lg leading-snug truncate">${escapeHtml(state.profName)}</h2>
+                        <p class="text-[10.5px] truncate" style="color: var(--page-muted);">${escapeHtml(state.coverSub)}</p>
+                      </div>
+                    </div>
+
+                    <p class="text-xs leading-[1.75] whitespace-pre-line break-words pt-1">${escapeHtml(state.profBio)}</p>
+                  </div>
+
+                  <div class="space-y-2.5">
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${tagsArr
+                        .map(
+                          (tg) => `<div class="p-2 rounded-lg text-center text-[10px] font-bold leading-tight border" style="background: var(--page-alt); border-color: var(--page-line); color: var(--page-ink);">${escapeHtml(tg)}</div>`
+                        )
+                        .join('')}
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] font-mono-code pt-1" style="color: var(--page-muted);">
+                      <span>01 / ${pages.length - 1}</span>
+                      <span>NEXT: MENU →</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="page-corner-hint"></div>
+              `;
+            } else if (pg.key === 'works') {
+              const items = (state.works || []).slice(0, 5);
+              bodyHtml = `
+                <div class="sheet-inner">
+                  <div class="space-y-2.5 min-h-0">
+                    <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--page-line);">
+                      <span class="text-[10px] font-mono-code tracking-[0.2em]" style="color: var(--page-accent);">P.02  MENU &amp; WORKS</span>
+                      <span class="text-[10px] font-mincho font-bold">${escapeHtml(state.worksHeading)}</span>
+                    </div>
+
+                    <div class="space-y-2">
+                      ${items
+                        .map(
+                          (w, wi) => `
+                        <div class="p-2.5 rounded-xl border space-y-1" style="background: var(--page-alt); border-color: var(--page-line);">
+                          <div class="flex items-baseline justify-between gap-2">
+                            <span class="font-mincho font-bold text-xs leading-snug break-words">${wi + 1}. ${escapeHtml(w.title)}</span>
+                            <span class="font-mono-code text-[11px] font-bold shrink-0" style="color: var(--page-accent);">${escapeHtml(w.price)}</span>
+                          </div>
+                          ${w.desc ? `<p class="text-[10.5px] leading-snug" style="color: var(--page-muted);">${escapeHtml(w.desc)}</p>` : ''}
+                        </div>
+                      `
+                        )
+                        .join('')}
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between text-[10px] font-mono-code pt-1" style="color: var(--page-muted);">
+                    <span>02 / ${pages.length - 1}</span>
+                    <span>NEXT →</span>
+                  </div>
+                </div>
+                <div class="page-corner-hint"></div>
+              `;
+            } else if (pg.key === 'guide') {
+              bodyHtml = `
+                <div class="sheet-inner">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--page-line);">
+                      <span class="text-[10px] font-mono-code tracking-[0.2em]" style="color: var(--page-accent);">P.03  GUIDE &amp; FAQ</span>
+                      <span class="text-[10px] font-mincho font-bold">ご利用の流れ</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${stepsArr
+                        .map(
+                          (st, si) => `
+                        <div class="p-2 rounded-xl border text-center space-y-1" style="background: var(--page-alt); border-color: var(--page-line);">
+                          <div class="text-[9.5px] font-mono-code font-bold" style="color: var(--page-accent);">STEP 0${si + 1}</div>
+                          <div class="text-[10px] font-bold leading-snug">${escapeHtml(st)}</div>
+                        </div>
+                      `
+                        )
+                        .join('')}
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                      <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--page-line);">
+                        <div class="text-[11px] font-bold" style="color: var(--page-accent);">Q. ${escapeHtml(state.faq1Q)}</div>
+                        <p class="text-[10.5px] leading-relaxed" style="color: var(--page-ink);">${escapeHtml(state.faq1A)}</p>
+                      </div>
+                      <div class="p-2.5 rounded-xl border space-y-1" style="border-color: var(--page-line);">
+                        <div class="text-[11px] font-bold" style="color: var(--page-accent);">Q. ${escapeHtml(state.faq2Q)}</div>
+                        <p class="text-[10.5px] leading-relaxed" style="color: var(--page-ink);">${escapeHtml(state.faq2A)}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between text-[10px] font-mono-code pt-1" style="color: var(--page-muted);">
+                    <span>03 / ${pages.length - 1}</span>
+                    <span>NEXT →</span>
+                  </div>
+                </div>
+                <div class="page-corner-hint"></div>
+              `;
+            } else if (pg.key === 'special') {
+              bodyHtml = `
+                <div class="sheet-inner">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--page-line);">
+                      <span class="text-[10px] font-mono-code tracking-[0.2em]" style="color: var(--page-accent);">P.04  SPECIAL NOTE</span>
+                      <span class="text-[10px] font-mincho font-bold">お知らせ・特典</span>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl border space-y-2" style="background: var(--page-alt); border-color: var(--page-line);">
+                      <h3 class="font-mincho font-bold text-base leading-snug" style="color: var(--page-accent);">${escapeHtml(state.specTitle)}</h3>
+                      <p class="text-xs leading-[1.7] whitespace-pre-line break-words">${escapeHtml(state.specBody)}</p>
+                    </div>
+
+                    ${
+                      state.specCode
+                        ? `<div class="p-3 rounded-xl border border-dashed text-center space-y-1.5" style="border-color: var(--page-accent);">
+                            <div class="text-[10px] font-semibold" style="color: var(--page-muted);">${escapeHtml(state.specCodeLabel || '合言葉・コード')}</div>
+                            <div class="font-mono-code font-bold text-base tracking-widest">${escapeHtml(state.specCode)}</div>
+                            <button type="button" data-copy-val="${escapeHtml(state.specCode)}" class="book-copy-btn px-3 py-1 rounded-full text-[10.5px] font-bold cursor-pointer" style="background: var(--page-accent); color: var(--page-accent-ink);">
+                              コードをコピーする
+                            </button>
+                          </div>`
+                        : ''
+                    }
+                  </div>
+
+                  <div class="flex items-center justify-between text-[10px] font-mono-code pt-1" style="color: var(--page-muted);">
+                    <span>04 / ${pages.length - 1}</span>
+                    <span>NEXT: LINKS →</span>
+                  </div>
+                </div>
+                <div class="page-corner-hint"></div>
+              `;
+            } else if (pg.key === 'back') {
+              const validLinks = (state.links || []).filter((l) => l && l.label && l.url);
+              bodyHtml = `
+                <div class="sheet-inner">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--page-line);">
+                      <span class="text-[10px] font-mono-code tracking-[0.2em]" style="color: var(--page-accent);">BACK COVER  LINKS</span>
+                      <span class="text-[10px] font-mincho font-bold">ご案内・連絡先</span>
+                    </div>
+
+                    ${
+                      state.ctaLabel && state.ctaUrl
+                        ? `<a href="${escapeHtml(state.ctaUrl)}" target="_blank" rel="noopener noreferrer" class="block w-full py-3 px-4 rounded-xl text-center text-xs font-bold shadow-xs" style="background: var(--page-accent); color: var(--page-accent-ink);">
+                            ${escapeHtml(state.ctaLabel)} ↗
+                          </a>`
+                        : ''
+                    }
+
+                    <div class="space-y-2">
+                      ${validLinks
+                        .map(
+                          (lk) => `
+                        <a href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold" style="background: var(--page-alt); border-color: var(--page-line); color: var(--page-ink);">
+                          <span class="truncate">${escapeHtml(lk.label)}</span>
+                          <span class="text-[11px] opacity-65 shrink-0">↗</span>
+                        </a>
+                      `
+                        )
+                        .join('')}
+                    </div>
+
+                    ${
+                      state.copyLabel && state.copyValue
+                        ? `<button type="button" data-copy-val="${escapeHtml(state.copyValue)}" class="book-copy-btn w-full py-2.5 px-3 rounded-xl border border-dashed text-xs font-semibold cursor-pointer" style="border-color: var(--page-accent); color: var(--page-accent);">
+                            ${escapeHtml(state.copyLabel)}
+                          </button>`
+                        : ''
+                    }
+                  </div>
+
+                  <div class="space-y-2 text-center pt-2">
+                    <button type="button" class="book-rewind-btn text-[11px] font-bold underline cursor-pointer" style="color: var(--page-muted);">
+                      ↺ 表紙へ戻る
+                    </button>
+                    ${
+                      !hideCreditNow
+                        ? `<div class="text-[9.5px] font-mincho opacity-70" style="color: var(--page-muted);">
+                            <a href="${escapeHtml(getPublicBaseUrl())}" class="hover:underline">Bound with 帖 — JOU${isViewerMode ? '（無料で小冊子を作る ↗）' : ''}</a>
+                          </div>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="book-sheet ${isCover ? 'is-cover' : ''} ${grainClass} ${turnedClass}" data-page-index="${idx}" style="z-index:${zIndex};">
+                ${bodyHtml}
+              </div>
+            `;
+          })
+          .join('');
+
+        stack.innerHTML = sheetsHtml;
+
+        stack.querySelectorAll('.book-copy-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const v = btn.dataset.copyVal || '';
+            copyText(v);
+            showToast(`「${v}」をコピーしました`);
+          });
+        });
+
+        stack.querySelectorAll('.book-rewind-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            goToPage(0);
+          });
+        });
+
+        const dotsWrap = document.getElementById('pageDotsWrap');
+        dotsWrap.innerHTML = pages
+          .map((pg, idx) => {
+            const on = idx === currentPage;
+            return `<button type="button" data-dot="${idx}" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono-code cursor-pointer transition ${
+              on ? 'bg-[#1c1b18] text-white font-bold' : 'text-[#756e61] hover:bg-[#ebe5d8]'
+            }">${pg.label}</button>`;
+          })
+          .join('');
+
+        document.getElementById('btnPrevPage').disabled = currentPage <= 0;
+        document.getElementById('btnNextPage').disabled = currentPage >= pages.length - 1;
+        document.getElementById('lblPageStatus').textContent = `${pages[currentPage].label} / ${currentPage + 1} of ${pages.length}`;
+
+        const trialBanner = document.getElementById('proTrialBanner');
+        trialBanner.classList.toggle('hidden', isViewerMode || !isUsingProFeatures());
+      }
+
+      function goToPage(targetIdx) {
+        const pages = getPageList();
+        const clamped = Math.max(0, Math.min(pages.length - 1, targetIdx));
+        if (clamped !== currentPage) {
+          currentPage = clamped;
+          playPageFlipSound();
+          renderBook();
+        }
+      }
+
+      function renderControls() {
+        document.getElementById('proDot').className = isPro ? 'w-2 h-2 rounded-full bg-emerald-600 shrink-0' : 'w-2 h-2 rounded-full bg-[#b5893a] shrink-0';
+        document.getElementById('proLabel').textContent = isPro ? 'PRO済' : 'PRO解除';
+        const evTag = document.getElementById('eventProTag');
+        if (evTag) evTag.textContent = isPro ? '済' : 'PRO';
+
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          const on = b.dataset.preset === state.preset;
+          b.className = on
+            ? 'preset-btn p-2.5 rounded-xl border border-[#1c1b18] bg-[#f4efe5] ring-1 ring-[#1c1b18] text-left text-xs cursor-pointer'
+            : 'preset-btn p-2.5 rounded-xl border border-[#e4dfd4] bg-[#fcfbf8] hover:bg-[#f2ede3] text-left text-xs cursor-pointer';
+        });
+
+        const map = [
+          ['inpCoverEyebrow', state.coverEyebrow],
+          ['inpCoverCrest', state.coverCrest],
+          ['inpCoverTitle', state.coverTitle],
+          ['inpCoverSub', state.coverSub],
+          ['inpCoverTagline', state.coverTagline],
+          ['inpCoverEdition', state.coverEdition],
+          ['inpProfName', state.profName],
+          ['inpProfStatus', state.profStatus],
+          ['inpProfBio', state.profBio],
+          ['inpProfTags', state.profTags],
+          ['inpWorksHeading', state.worksHeading],
+          ['inpGuideSteps', state.guideSteps],
+          ['inpFaq1Q', state.faq1Q],
+          ['inpFaq1A', state.faq1A],
+          ['inpFaq2Q', state.faq2Q],
+          ['inpFaq2A', state.faq2A],
+          ['inpSpecTitle', state.specTitle],
+          ['inpSpecBody', state.specBody],
+          ['inpSpecCodeLabel', state.specCodeLabel],
+          ['inpSpecCode', state.specCode],
+          ['inpCtaLabel', state.ctaLabel],
+          ['inpCtaUrl', state.ctaUrl],
+          ['inpCopyLabel', state.copyLabel],
+          ['inpCopyValue', state.copyValue],
+        ];
+        map.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = val || '';
+        });
+
+        document.getElementById('chkFullBook').checked = Boolean(state.fullBook);
+        document.getElementById('chkGrain').checked = Boolean(state.grain);
+        document.getElementById('chkSound').checked = Boolean(soundEnabled);
+        document.getElementById('chkHideCredit').checked = Boolean(state.hideCredit);
+        document.getElementById('btnClearPhoto').classList.toggle('hidden', !state.avatarData);
+        document.getElementById('guideEditorCard').classList.toggle('opacity-50', !state.fullBook);
+        document.getElementById('specialEditorCard').classList.toggle('opacity-50', !state.fullBook);
+
+        const worksEl = document.getElementById('worksEditorList');
+        worksEl.innerHTML = (state.works || [])
+          .map(
+            (w, i) => `
+          <div class="p-2.5 rounded-xl border border-[#e4dfd4] bg-[#fcfbf8] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono-code text-[#756e61]">ITEM 0${i + 1}</span>
+              ${(state.works || []).length > 1 ? `<button type="button" data-del-work="${i}" class="text-[11px] text-[#9e2a2b] cursor-pointer">削除</button>` : ''}
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input type="text" data-work-idx="${i}" data-work-key="title" value="${escapeHtml(w.title)}" placeholder="項目名" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-[#d6d0c4] bg-white text-xs font-semibold" />
+              <input type="text" data-work-idx="${i}" data-work-key="price" value="${escapeHtml(w.price)}" placeholder="¥5,000" class="px-2.5 py-1.5 rounded-lg border border-[#d6d0c4] bg-white text-xs font-mono-code text-right" />
+            </div>
+            <input type="text" data-work-idx="${i}" data-work-key="desc" value="${escapeHtml(w.desc)}" placeholder="ひとこと補足" class="w-full px-2.5 py-1.5 rounded-lg border border-[#d6d0c4] bg-white text-[11px]" />
+          </div>
+        `
+          )
+          .join('');
+
+        const linksEl = document.getElementById('linksEditorList');
+        linksEl.innerHTML = (state.links || [])
+          .map(
+            (lk, i) => `
+          <div class="grid grid-cols-2 gap-1.5">
+            <input type="text" data-link-idx="${i}" data-link-key="label" value="${escapeHtml(lk.label)}" placeholder="リンク名 ${i + 1}" class="px-2.5 py-1.5 rounded-lg border border-[#d6d0c4] bg-[#fcfbf8] text-xs" />
+            <input type="url" data-link-idx="${i}" data-link-key="url" value="${escapeHtml(lk.url)}" placeholder="https://..." class="px-2.5 py-1.5 rounded-lg border border-[#d6d0c4] bg-[#fcfbf8] text-xs font-mono-code" />
+          </div>
+        `
+          )
+          .join('');
+
+        document.getElementById('themeGrid').innerHTML = THEMES.map((t) => {
+          const on = t.id === state.themeId;
+          const locked = !t.free && !isPro;
+          return `
+            <button type="button" data-theme="${t.id}" class="p-2.5 rounded-xl border text-left flex items-center justify-between gap-2 cursor-pointer ${
+              on ? 'border-[#1c1b18] bg-[#f4efe5] ring-1 ring-[#1c1b18]' : 'border-[#e4dfd4] bg-[#fcfbf8] hover:bg-[#f2ede3]'
+            }">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-md border shrink-0 flex items-center justify-center font-mincho text-[10px] font-bold" style="background:${t.coverBg}; color:${t.coverFoil}; border-color:${t.coverBorder};">帖</span>
+                <span class="text-xs font-semibold truncate">${t.name}</span>
+              </span>
+              ${locked ? '<span class="text-[9px] font-mono-code px-1.5 py-0.5 rounded bg-[#ebe5d8] text-[#5e5648] shrink-0">PRO</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('ribbonGrid').innerHTML = RIBBONS.map((r) => {
+          const on = r.id === state.ribbonId;
+          const locked = !r.free && !isPro;
+          return `
+            <button type="button" data-ribbon="${r.id}" class="py-2 px-1 rounded-xl border text-[10px] font-bold flex flex-col items-center gap-1 cursor-pointer ${
+              on ? 'border-[#1c1b18] bg-[#f4efe5] ring-1 ring-[#1c1b18]' : 'border-[#e4dfd4] bg-[#fcfbf8]'
+            }">
+              <span class="w-4 h-4 rounded-full" style="background:${r.color};"></span>
+              <span>${r.name}${locked ? '*' : ''}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function wrapCanvasText(ctx, text, maxW, maxLines) {
+        const out = [];
+        String(text || '').split(/\r?\n/).forEach((para) => {
+          let line = '';
+          for (const ch of para) {
+            if (ctx.measureText(line + ch).width > maxW && line) {
+              out.push(line);
+              line = ch;
+            } else {
+              line += ch;
+            }
+          }
+          if (line) out.push(line);
+        });
+        return out.slice(0, maxLines);
+      }
+
+      function rRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function loadImg(src) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      async function renderSinglePageSlidePng(pageKey) {
+        const th = getActiveTheme();
+        const rb = getActiveRibbon();
+        const avatarImg = await loadImg(state.avatarData);
+        const c = document.createElement('canvas');
+        const W = 1080;
+        const H = 1350;
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        const isCover = pageKey === 'cover';
+        ctx.fillStyle = isCover ? th.coverBg : th.pageBg;
+        ctx.fillRect(0, 0, W, H);
+
+        const g = ctx.createLinearGradient(0, 0, 48, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0.22)');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 48, H);
+
+        ctx.strokeStyle = isCover ? th.coverFoil : th.pageLine;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(52, 52, W - 104, H - 104);
+
+        ctx.fillStyle = rb.color;
+        ctx.beginPath();
+        ctx.moveTo(W - 150, 0);
+        ctx.lineTo(W - 112, 0);
+        ctx.lineTo(W - 112, 118);
+        ctx.lineTo(W - 131, 96);
+        ctx.lineTo(W - 150, 118);
+        ctx.closePath();
+        ctx.fill();
+
+        if (pageKey === 'cover') {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.coverFoil;
+          ctx.font = '600 26px "JetBrains Mono", monospace';
+          ctx.fillText(state.coverEyebrow || 'PROFILE BOOK', W / 2, 195);
+
+          if (avatarImg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(W / 2, 460, 115, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(avatarImg, W / 2 - 115, 345, 230, 230);
+            ctx.restore();
+            ctx.strokeStyle = th.coverFoil;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(W / 2, 460, 115, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = th.coverFoil;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(W / 2, 460, 96, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = th.coverFoil;
+            ctx.font = '700 84px "Shippori Mincho", serif';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(state.coverCrest || '帖', W / 2, 464);
+            ctx.textBaseline = 'alphabetic';
+          }
+
+          ctx.fillStyle = th.coverInk;
+          ctx.font = '700 68px "Shippori Mincho", serif';
+          wrapCanvasText(ctx, state.coverTitle || '', W - 180, 2).forEach((ln, i) => {
+            ctx.fillText(ln, W / 2, 690 + i * 86);
+          });
+
+          ctx.fillStyle = th.coverFoil;
+          ctx.font = '500 28px "JetBrains Mono", monospace';
+          ctx.fillText(state.coverSub || '', W / 2, 860);
+
+          if (state.coverTagline) {
+            ctx.fillStyle = th.coverInk;
+            ctx.font = '500 30px "Noto Sans JP", sans-serif';
+            ctx.fillText(state.coverTagline, W / 2, 975);
+          }
+
+          ctx.fillStyle = th.coverFoil;
+          ctx.font = '500 24px "JetBrains Mono", monospace';
+          ctx.fillText(state.coverEdition || '', W / 2, H - 115);
+        } else if (pageKey === 'profile') {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.pageAccent;
+          ctx.font = '600 26px "JetBrains Mono", monospace';
+          ctx.fillText('P.01  PROFILE', 108, 145);
+
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '700 54px "Shippori Mincho", serif';
+          ctx.fillText(state.profName || '', 108, 255);
+
+          if (state.profStatus) {
+            ctx.fillStyle = th.pageAccent;
+            rRect(ctx, 108, 290, 380, 56, 28);
+            ctx.fill();
+            ctx.fillStyle = th.pageAccentInk;
+            ctx.font = '700 26px "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(state.profStatus, 298, 327);
+            ctx.textAlign = 'left';
+          }
+
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '400 32px "Noto Sans JP", sans-serif';
+          wrapCanvasText(ctx, state.profBio || '', W - 216, 8).forEach((ln, i) => {
+            ctx.fillText(ln, 108, 435 + i * 56);
+          });
+
+          const tags = String(state.profTags || '').split(/[、,\/]/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
+          tags.forEach((tg, i) => {
+            const bw = (W - 216 - 36) / 3;
+            const bx = 108 + i * (bw + 18);
+            ctx.fillStyle = th.pageAlt;
+            rRect(ctx, bx, 1020, bw, 110, 18);
+            ctx.fill();
+            ctx.strokeStyle = th.pageLine;
+            ctx.lineWidth = 2;
+            rRect(ctx, bx, 1020, bw, 110, 18);
+            ctx.stroke();
+            ctx.fillStyle = th.pageInk;
+            ctx.textAlign = 'center';
+            ctx.font = '700 26px "Noto Sans JP", sans-serif';
+            ctx.fillText(tg, bx + bw / 2, 1084);
+          });
+        } else if (pageKey === 'works') {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.pageAccent;
+          ctx.font = '600 26px "JetBrains Mono", monospace';
+          ctx.fillText('P.02  MENU & WORKS', 108, 145);
+
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '700 46px "Shippori Mincho", serif';
+          ctx.fillText(state.worksHeading || 'メニュー・実績', 108, 228);
+
+          const list = (state.works || []).slice(0, 5);
+          list.forEach((w, i) => {
+            const y = 290 + i * 182;
+            ctx.fillStyle = th.pageAlt;
+            rRect(ctx, 108, y, W - 216, 156, 20);
+            ctx.fill();
+            ctx.strokeStyle = th.pageLine;
+            ctx.lineWidth = 2;
+            rRect(ctx, 108, y, W - 216, 156, 20);
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.pageInk;
+            ctx.font = '700 32px "Shippori Mincho", serif';
+            ctx.fillText(`${i + 1}. ${w.title || ''}`, 140, y + 60);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = th.pageAccent;
+            ctx.font = '700 32px "JetBrains Mono", monospace';
+            ctx.fillText(w.price || '', W - 140, y + 60);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.pageMuted;
+            ctx.font = '400 24px "Noto Sans JP", sans-serif';
+            ctx.fillText((w.desc || '').slice(0, 34), 140, y + 114);
+          });
+        } else if (pageKey === 'guide') {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.pageAccent;
+          ctx.font = '600 26px "JetBrains Mono", monospace';
+          ctx.fillText('P.03  GUIDE & FAQ', 108, 145);
+
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '700 46px "Shippori Mincho", serif';
+          ctx.fillText('ご利用の流れ・よくある質問', 108, 228);
+
+          const steps = String(state.guideSteps || '').split(/[→>＞]/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
+          steps.forEach((st, i) => {
+            const bw = (W - 216 - 36) / 3;
+            const bx = 108 + i * (bw + 18);
+            ctx.fillStyle = th.pageAlt;
+            rRect(ctx, bx, 285, bw, 140, 18);
+            ctx.fill();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.pageAccent;
+            ctx.font = '700 22px "JetBrains Mono", monospace';
+            ctx.fillText(`STEP 0${i + 1}`, bx + bw / 2, 336);
+            ctx.fillStyle = th.pageInk;
+            ctx.font = '700 25px "Noto Sans JP", sans-serif';
+            ctx.fillText(st.slice(0, 11), bx + bw / 2, 386);
+          });
+
+          [
+            [state.faq1Q, state.faq1A, 485],
+            [state.faq2Q, state.faq2A, 785],
+          ].forEach(([q, a, y]) => {
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.pageAlt;
+            rRect(ctx, 108, y, W - 216, 250, 20);
+            ctx.fill();
+            ctx.fillStyle = th.pageAccent;
+            ctx.font = '700 30px "Noto Sans JP", sans-serif';
+            ctx.fillText(`Q. ${q || ''}`, 142, y + 66);
+            ctx.fillStyle = th.pageInk;
+            ctx.font = '400 27px "Noto Sans JP", sans-serif';
+            wrapCanvasText(ctx, a || '', W - 284, 3).forEach((ln, li) => {
+              ctx.fillText(ln, 142, y + 126 + li * 44);
+            });
+          });
+        } else if (pageKey === 'special') {
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.pageAccent;
+          ctx.font = '600 26px "JetBrains Mono", monospace';
+          ctx.fillText('P.04  SPECIAL NOTE', 108, 145);
+
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '700 48px "Shippori Mincho", serif';
+          ctx.fillText(state.specTitle || '', 108, 240);
+
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '400 32px "Noto Sans JP", sans-serif';
+          wrapCanvasText(ctx, state.specBody || '', W - 216, 7).forEach((ln, i) => {
+            ctx.fillText(ln, 108, 355 + i * 56);
+          });
+
+          if (state.specCode) {
+            ctx.strokeStyle = th.pageAccent;
+            ctx.lineWidth = 4;
+            rRect(ctx, 140, 860, W - 280, 220, 24);
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.pageMuted;
+            ctx.font = '600 26px "Noto Sans JP", sans-serif';
+            ctx.fillText(state.specCodeLabel || '合言葉コード', W / 2, 932);
+            ctx.fillStyle = th.pageAccent;
+            ctx.font = '700 54px "JetBrains Mono", monospace';
+            ctx.fillText(state.specCode, W / 2, 1018);
+          }
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.pageAccent;
+          ctx.font = '600 26px "JetBrains Mono", monospace';
+          ctx.fillText('LINKS & CONTACT', W / 2, 175);
+
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '700 52px "Shippori Mincho", serif';
+          ctx.fillText(state.profName || state.coverTitle || '', W / 2, 275);
+
+          if (state.ctaLabel) {
+            ctx.fillStyle = th.pageAccent;
+            rRect(ctx, 140, 365, W - 280, 100, 22);
+            ctx.fill();
+            ctx.fillStyle = th.pageAccentInk;
+            ctx.font = '700 32px "Noto Sans JP", sans-serif';
+            ctx.fillText(`${state.ctaLabel} ↗`, W / 2, 426);
+          }
+
+          (state.links || []).filter((l) => l && l.label).slice(0, 4).forEach((lk, i) => {
+            const y = 520 + i * 118;
+            ctx.fillStyle = th.pageAlt;
+            rRect(ctx, 140, y, W - 280, 92, 18);
+            ctx.fill();
+            ctx.fillStyle = th.pageInk;
+            ctx.font = '600 28px "Noto Sans JP", sans-serif';
+            ctx.fillText(lk.label, W / 2, y + 56);
+          });
+
+          if (state.copyValue) {
+            ctx.fillStyle = th.pageMuted;
+            ctx.font = '500 26px "JetBrains Mono", monospace';
+            ctx.fillText(state.copyValue, W / 2, 1065);
+          }
+        }
+
+        if (!(state.hideCredit && isPro)) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isCover ? th.coverFoil : th.pageMuted;
+          ctx.font = '500 22px "Shippori Mincho", serif';
+          ctx.fillText('Bound with 帖 — JOU', W / 2, H - 72);
+        }
+
+        return c.toDataURL('image/png');
+      }
+
+      async function renderDigestPng() {
+        const th = getActiveTheme();
+        const c = document.createElement('canvas');
+        const W = 1080;
+        const H = 1350;
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = th.deskBg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = th.coverBg;
+        rRect(ctx, 84, 76, W - 168, 520, 28);
+        ctx.fill();
+        ctx.strokeStyle = th.coverFoil;
+        ctx.lineWidth = 3;
+        rRect(ctx, 104, 96, W - 208, 480, 20);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.coverFoil;
+        ctx.font = '600 22px "JetBrains Mono", monospace';
+        ctx.fillText(state.coverEyebrow || '', W / 2, 162);
+
+        ctx.fillStyle = th.coverInk;
+        ctx.font = '700 58px "Shippori Mincho", serif';
+        ctx.fillText(state.coverTitle || '', W / 2, 295);
+
+        ctx.fillStyle = th.coverFoil;
+        ctx.font = '500 26px "Noto Sans JP", sans-serif';
+        ctx.fillText(state.coverSub || '', W / 2, 365);
+
+        ctx.fillStyle = th.coverInk;
+        ctx.font = '500 26px "Noto Sans JP", sans-serif';
+        ctx.fillText(state.coverTagline || '', W / 2, 462);
+
+        ctx.fillStyle = th.pageBg;
+        rRect(ctx, 84, 636, W - 168, 600, 28);
+        ctx.fill();
+        ctx.strokeStyle = th.pageLine;
+        ctx.lineWidth = 3;
+        rRect(ctx, 84, 636, W - 168, 600, 28);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = th.pageAccent;
+        ctx.font = '700 30px "Shippori Mincho", serif';
+        ctx.fillText(state.worksHeading || 'メニュー・ご案内', 136, 712);
+
+        (state.works || []).slice(0, 3).forEach((w, i) => {
+          const y = 755 + i * 136;
+          ctx.fillStyle = th.pageAlt;
+          rRect(ctx, 136, y, W - 272, 114, 16);
+          ctx.fill();
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.pageInk;
+          ctx.font = '700 28px "Shippori Mincho", serif';
+          ctx.fillText(w.title || '', 164, y + 48);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = th.pageAccent;
+          ctx.font = '700 28px "JetBrains Mono", monospace';
+          ctx.fillText(w.price || '', W - 164, y + 48);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.pageMuted;
+          ctx.font = '400 22px "Noto Sans JP", sans-serif';
+          ctx.fillText((w.desc || '').slice(0, 34), 164, y + 90);
+        });
+
+        if (!(state.hideCredit && isPro)) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.pageMuted;
+          ctx.font = '500 22px "Shippori Mincho", serif';
+          ctx.fillText('Bound with 帖 — JOU', W / 2, H - 52);
+        }
+
+        return c.toDataURL('image/png');
+      }
+
+      function generateStandaloneBookHtml() {
+        const th = getActiveTheme();
+        const rb = getActiveRibbon();
+        const pages = getPageList();
+        const bookInnerHtml = document.getElementById('bookStack').innerHTML;
+
+        return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>${escapeHtml(state.coverTitle || '帖 — JOU')}</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk-bg:${th.deskBg};--cover-bg:${th.coverBg};--cover-ink:${th.coverInk};--cover-foil:${th.coverFoil};--cover-border:${th.coverBorder};
+    --page-bg:${th.pageBg};--page-alt:${th.pageAlt};--page-ink:${th.pageInk};--page-muted:${th.pageMuted};
+    --page-accent:${th.pageAccent};--page-accent-ink:${th.pageAccentInk};--page-line:${th.pageLine};--ribbon-color:${rb.color};
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 14px;background:var(--desk-bg);font-family:'Noto Sans JP',sans-serif;color:var(--page-ink);}
+  .font-mincho{font-family:'Shippori Mincho',serif;} .font-mono-code{font-family:'JetBrains Mono',monospace;}
+  .book-stage{position:relative;width:100%;max-width:344px;height:472px;perspective:1800px;-webkit-perspective:1800px;user-select:none;}
+  .book-thickness{position:absolute;top:7px;bottom:7px;right:-8px;width:12px;border-radius:0 8px 8px 0;background:repeating-linear-gradient(to right,#ece6da 0 1.5px,#d4cab8 1.5px 3px);border:1px solid rgba(0,0,0,0.14);box-shadow:8px 14px 28px rgba(0,0,0,0.2);}
+  .book-ribbon{position:absolute;top:-10px;right:34px;width:14px;height:46px;background:var(--ribbon-color);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);z-index:40;}
+  .book-stack{position:relative;width:100%;height:100%;border-radius:5px 15px 15px 5px;box-shadow:0 24px 52px rgba(0,0,0,0.26);}
+  .book-sheet{position:absolute;inset:0;border-radius:5px 15px 15px 5px;transform-origin:left center;-webkit-transform-origin:left center;transition:transform 0.68s cubic-bezier(0.22,0.85,0.3,1),opacity 0.45s ease;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--page-bg);color:var(--page-ink);border:1.5px solid var(--page-line);}
+  .book-sheet.is-cover{background:var(--cover-bg);color:var(--cover-ink);border-color:var(--cover-border);}
+  .book-sheet.is-turned{transform:rotateY(-166deg);-webkit-transform:rotateY(-166deg);opacity:0;pointer-events:none!important;}
+  .sheet-inner{position:relative;z-index:4;width:100%;height:100%;padding:20px 18px 16px 24px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
+  .ctrl{display:flex;gap:8px;align-items:center;}
+  .cbtn{padding:8px 14px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid var(--page-line);background:var(--page-bg);color:var(--page-ink);cursor:pointer;}
+</style>
+</head>
+<body>
+  <div class="ctrl">
+    <button id="bPrev" class="cbtn" type="button">← 戻る</button>
+    <span id="pNum" class="font-mono-code text-xs" style="color:var(--page-muted);">1 / ${pages.length}</span>
+    <button id="bNext" class="cbtn" type="button" style="background:var(--page-accent);color:var(--page-accent-ink);border-color:var(--page-accent);">めくる →</button>
+  </div>
+  <div id="stage" class="book-stage">
+    <div class="book-thickness"></div>
+    <div class="book-ribbon"></div>
+    <div id="stack" class="book-stack">${bookInnerHtml}</div>
+  </div>
+<script>
+(function(){
+  var sheets = Array.prototype.slice.call(document.querySelectorAll('.book-sheet'));
+  var cur = 0;
+  function sync(){
+    sheets.forEach(function(s,i){ s.classList.toggle('is-turned', i < cur); });
+    document.getElementById('pNum').textContent = (cur+1)+' / '+sheets.length;
+  }
+  function go(n){ cur = Math.max(0, Math.min(sheets.length-1, n)); sync(); }
+  document.getElementById('bPrev').addEventListener('click', function(){ go(cur-1); });
+  document.getElementById('bNext').addEventListener('click', function(){ go(cur+1); });
+  var st = document.getElementById('stage'), sx = 0;
+  st.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, {passive:true});
+  st.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - sx;
+    if(dx < -35) go(cur+1);
+    else if(dx > 35) go(cur-1);
+  }, {passive:true});
+  st.addEventListener('click', function(e){
+    if(e.target.closest('a,button')) return;
+    if(cur < sheets.length-1) go(cur+1);
+  });
+  document.querySelectorAll('.book-rewind-btn').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); go(0); }); });
+  document.querySelectorAll('.book-copy-btn').forEach(function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      var v = b.getAttribute('data-copy-val') || '';
+      var ta = document.createElement('textarea'); ta.value = v; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(err){}
+      document.body.removeChild(ta);
+      b.textContent = 'コピーしました ✓';
+    });
+  });
+  sync();
+})();
+<\/script>
+</body>
+</html>`;
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.ed-tab').forEach((b) => {
+          b.className = b.dataset.tab === tab
+            ? 'ed-tab py-2 px-2 rounded-lg text-xs font-bold bg-white text-[#1c1b18] shadow-2xs cursor-pointer'
+            : 'ed-tab py-2 px-2 rounded-lg text-xs font-semibold text-[#635d52] hover:text-[#1c1b18] cursor-pointer';
+        });
+        document.querySelectorAll('.tab-pane').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `panel-${tab}`);
+        });
+        const titles = {
+          basic: '1. 表紙・プロフィールを編集',
+          pages: '2. ページ内容・リンクを編集',
+          design: '3. 箔押し・装丁テーマを選択',
+        };
+        document.getElementById('mobEditorTitle').textContent = titles[tab] || '';
+      }
+
+      function setMobileView(view) {
+        mobileView = view;
+        const ed = document.getElementById('editorColumn');
+        const pv = document.getElementById('previewColumn');
+        if (view === 'preview') {
+          ed.classList.add('hidden');
+          ed.classList.remove('flex');
+          pv.classList.remove('hidden');
+          pv.classList.add('flex');
+        } else {
+          switchTab(view);
+          pv.classList.add('hidden');
+          pv.classList.remove('flex');
+          ed.classList.remove('hidden');
+          ed.classList.add('flex');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        document.querySelectorAll('.mob-nav-btn').forEach((b) => {
+          if (b.dataset.mobNav === 'share') return;
+          b.className = b.dataset.mobNav === view
+            ? 'mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold bg-[#1c1b18] text-white'
+            : 'mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-[#5e584d]';
+        });
+      }
+
+      function openProModal(msg) {
+        document.getElementById('proFeedback').textContent = msg || '';
+        document.getElementById('inpPasscode').value = '';
+        document.getElementById('proModal').classList.remove('hidden');
+        document.getElementById('proModal').classList.add('flex');
+      }
+
+      function closeProModal() {
+        document.getElementById('proModal').classList.add('hidden');
+        document.getElementById('proModal').classList.remove('flex');
+      }
+
+      let currentShareUrl = '';
+      let currentDigestPng = '';
+
+      async function openShareModal() {
+        document.getElementById('shareModal').classList.remove('hidden');
+        document.getElementById('shareModal').classList.add('flex');
+        const locked = isUsingProFeatures();
+        document.getElementById('shareProLockNotice').classList.toggle('hidden', !locked);
+
+        document.getElementById('inpShareUrl').value = 'URLを生成中...';
+        currentShareUrl = await buildShareUrl();
+        document.getElementById('inpShareUrl').value = currentShareUrl;
+
+        currentDigestPng = await renderDigestPng();
+        document.getElementById('imgDigestPreview').src = currentDigestPng;
+      }
+
+      function closeShareModal() {
+        document.getElementById('shareModal').classList.add('hidden');
+        document.getElementById('shareModal').classList.remove('flex');
+      }
+
+      function downgradeToFree() {
+        const th = getActiveTheme();
+        if (!th.free) state.themeId = 'kinari';
+        const rb = getActiveRibbon();
+        if (!rb.free) state.ribbonId = 'crimson';
+        state.fullBook = false;
+        state.hideCredit = false;
+        state.avatarData = '';
+        if (state.preset === 'event') state.preset = 'creator';
+        if (Array.isArray(state.works) && state.works.length > 3) {
+          state.works = state.works.slice(0, 3);
+        }
+        saveState();
+        renderControls();
+        renderBook();
+        openShareModal();
+        showToast('無料版の範囲に自動調整しました');
+      }
+
+      function downloadDataUrl(url, filename) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.ed-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+        document.getElementById('btnMobToBook').addEventListener('click', () => setMobileView('preview'));
+        document.querySelectorAll('.mob-nav-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            if (b.dataset.mobNav === 'share') return openShareModal();
+            setMobileView(b.dataset.mobNav);
+          });
+        });
+
+        document.getElementById('btnPrevPage').addEventListener('click', () => goToPage(currentPage - 1));
+        document.getElementById('btnNextPage').addEventListener('click', () => goToPage(currentPage + 1));
+
+        document.getElementById('pageDotsWrap').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-dot]');
+          if (btn) goToPage(Number(btn.dataset.dot));
+        });
+
+        const stage = document.getElementById('bookStage');
+        let touchStartX = 0;
+        let touchStartY = 0;
+        stage.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches[0]) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        stage.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) goToPage(currentPage + 1);
+            else goToPage(currentPage - 1);
+          }
+        }, { passive: true });
+
+        stage.addEventListener('click', (e) => {
+          if (e.target && e.target.closest('a, button')) return;
+          const rect = stage.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width;
+          if (relX < 0.28 && currentPage > 0) goToPage(currentPage - 1);
+          else if (currentPage < getPageList().length - 1) goToPage(currentPage + 1);
+        });
+
+        document.querySelectorAll('.jump-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const p = b.dataset.jumpPage;
+            const pages = getPageList();
+            const target = p === 'last' ? pages.length - 1 : Math.min(Number(p), pages.length - 1);
+            goToPage(target);
+            if (window.innerWidth < 1024) setMobileView('preview');
+          });
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            const key = b.dataset.preset;
+            state = createPreset(key);
+            currentPage = 0;
+            saveState();
+            renderControls();
+            renderBook();
+            showToast(key === 'event' && !isPro ? '個展・図録プリセットを試用中（公開時にPRO解除）' : 'プリセットを反映しました');
+          });
+        });
+
+        const bindings = [
+          ['inpCoverEyebrow', 'coverEyebrow', 0],
+          ['inpCoverCrest', 'coverCrest', 0],
+          ['inpCoverTitle', 'coverTitle', 0],
+          ['inpCoverSub', 'coverSub', 0],
+          ['inpCoverTagline', 'coverTagline', 0],
+          ['inpCoverEdition', 'coverEdition', 0],
+          ['inpProfName', 'profName', 1],
+          ['inpProfStatus', 'profStatus', 1],
+          ['inpProfBio', 'profBio', 1],
+          ['inpProfTags', 'profTags', 1],
+          ['inpWorksHeading', 'worksHeading', 2],
+          ['inpGuideSteps', 'guideSteps', 3],
+          ['inpFaq1Q', 'faq1Q', 3],
+          ['inpFaq1A', 'faq1A', 3],
+          ['inpFaq2Q', 'faq2Q', 3],
+          ['inpFaq2A', 'faq2A', 3],
+          ['inpSpecTitle', 'specTitle', 4],
+          ['inpSpecBody', 'specBody', 4],
+          ['inpSpecCodeLabel', 'specCodeLabel', 4],
+          ['inpSpecCode', 'specCode', 4],
+          ['inpCtaLabel', 'ctaLabel', 99],
+          ['inpCtaUrl', 'ctaUrl', 99],
+          ['inpCopyLabel', 'copyLabel', 99],
+          ['inpCopyValue', 'copyValue', 99],
+        ];
+        bindings.forEach(([id, key, pageHint]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', (e) => {
+            state[key] = e.target.value;
+            const maxP = getPageList().length - 1;
+            if (window.innerWidth >= 1024) {
+              currentPage = pageHint === 99 ? maxP : Math.min(pageHint, maxP);
+            }
+            saveState();
+            renderBook();
+          });
+        });
+
+        document.getElementById('inpAvatarUpload').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const c = document.createElement('canvas');
+              const sz = 360;
+              c.width = sz;
+              c.height = sz;
+              const ctx = c.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, sz, sz);
+              state.avatarData = c.toDataURL('image/jpeg', 0.8);
+              saveState();
+              renderControls();
+              renderBook();
+              showToast('写真を表紙・プロフィールに反映しました');
+            };
+            img.src = String(ev.target.result || '');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btnClearPhoto').addEventListener('click', () => {
+          state.avatarData = '';
+          saveState();
+          renderControls();
+          renderBook();
+        });
+
+        document.getElementById('btnAddWork').addEventListener('click', () => {
+          if ((state.works || []).length >= 5) {
+            showToast('メニューは最大5件まで登録できます');
+            return;
+          }
+          state.works.push({ title: '新規メニュー項目', price: '¥5,000〜', desc: '内容のひとこと説明' });
+          saveState();
+          renderControls();
+          renderBook();
+        });
+
+        document.getElementById('worksEditorList').addEventListener('input', (e) => {
+          const t = e.target;
+          if (t.dataset.workIdx !== undefined) {
+            const i = Number(t.dataset.workIdx);
+            const k = t.dataset.workKey;
+            if (state.works[i]) {
+              state.works[i][k] = t.value;
+              saveState();
+              renderBook();
+            }
+          }
+        });
+
+        document.getElementById('worksEditorList').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-del-work]');
+          if (!btn) return;
+          state.works.splice(Number(btn.dataset.delWork), 1);
+          saveState();
+          renderControls();
+          renderBook();
+        });
+
+        document.getElementById('linksEditorList').addEventListener('input', (e) => {
+          const t = e.target;
+          if (t.dataset.linkIdx !== undefined) {
+            const i = Number(t.dataset.linkIdx);
+            const k = t.dataset.linkKey;
+            if (state.links[i]) {
+              state.links[i][k] = t.value;
+              saveState();
+              renderBook();
+            }
+          }
+        });
+
+        document.getElementById('chkFullBook').addEventListener('change', (e) => {
+          state.fullBook = e.target.checked;
+          saveState();
+          renderControls();
+          renderBook();
+          showToast(state.fullBook ? '全6ページ完全冊子モードをONにしました' : '4ページ標準モードに戻しました');
+        });
+
+        document.getElementById('themeGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-theme]');
+          if (!btn) return;
+          state.themeId = btn.dataset.theme;
+          saveState();
+          renderControls();
+          renderBook();
+        });
+
+        document.getElementById('ribbonGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-ribbon]');
+          if (!btn) return;
+          state.ribbonId = btn.dataset.ribbon;
+          saveState();
+          renderControls();
+          renderBook();
+        });
+
+        document.getElementById('chkGrain').addEventListener('change', (e) => {
+          state.grain = e.target.checked;
+          saveState();
+          renderBook();
+        });
+
+        const toggleSound = (val) => {
+          soundEnabled = val;
+          document.getElementById('chkSound').checked = val;
+          document.getElementById('btnToggleSoundQuick').textContent = `紙めくり音: ${val ? 'ON' : 'OFF'}`;
+        };
+        document.getElementById('chkSound').addEventListener('change', (e) => toggleSound(e.target.checked));
+        document.getElementById('btnToggleSoundQuick').addEventListener('click', () => toggleSound(!soundEnabled));
+
+        document.getElementById('chkHideCredit').addEventListener('change', (e) => {
+          state.hideCredit = e.target.checked;
+          saveState();
+          renderBook();
+        });
+
+        document.getElementById('btnSaveJson').addEventListener('click', () => {
+          if (!isPro) return openProModal('JSONバックアップ保存はPRO版で解放されます。');
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          downloadDataUrl(url, 'jou-book-project.json');
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('JSONデータを保存しました');
+        });
+
+        document.getElementById('inpLoadJson').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          if (!isPro) return openProModal('JSON読込はPRO版で解放されます。');
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              state = Object.assign(createPreset('creator'), JSON.parse(String(reader.result || '{}')));
+              saveState();
+              renderControls();
+              renderBook();
+              showToast('JSONデータを読み込みました');
+            } catch (err) {
+              showToast('JSONファイルの形式を読み取れませんでした');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        const doReset = () => {
+          if (!confirm('現在の入力内容をリセットして、初期状態に戻しますか？')) return;
+          state = createPreset('creator');
+          currentPage = 0;
+          saveState();
+          renderControls();
+          renderBook();
+          showToast('初期状態に戻しました');
+        };
+        document.getElementById('btnReset').addEventListener('click', doReset);
+        document.getElementById('btnResetMobile').addEventListener('click', doReset);
+
+        document.getElementById('btnOpenShare').addEventListener('click', openShareModal);
+        document.getElementById('btnQuickShareBottom').addEventListener('click', openShareModal);
+        document.getElementById('btnCloseShareModal').addEventListener('click', closeShareModal);
+        document.getElementById('shareModal').addEventListener('click', (e) => {
+          if (e.target.id === 'shareModal') closeShareModal();
+        });
+
+        document.getElementById('btnShareUnlockNow').addEventListener('click', () => {
+          closeShareModal();
+          openProModal('PROパスコードを入力すると現在の装丁・6P構成のまま書き出せます。');
+        });
+        document.getElementById('btnDowngradeFree').addEventListener('click', downgradeToFree);
+
+        document.querySelectorAll('.share-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const t = btn.dataset.shareTab;
+            document.querySelectorAll('.share-tab-btn').forEach((b) => {
+              b.className = b.dataset.shareTab === t
+                ? 'share-tab-btn py-2 px-2 rounded-lg text-xs font-bold bg-white text-[#1c1b18] shadow-2xs cursor-pointer'
+                : 'share-tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-[#5e584d] cursor-pointer';
+            });
+            document.querySelectorAll('.share-pane').forEach((p) => {
+              p.classList.toggle('hidden', p.id !== `sharePane-${t}`);
+            });
+          });
+        });
+
+        document.getElementById('btnCopyShareUrl').addEventListener('click', () => {
+          if (isUsingProFeatures()) {
+            closeShareModal();
+            return openProModal('PRO装丁・6P構成のままURL公開するにはPRO解除が必要です。');
+          }
+          copyText(currentShareUrl);
+          showToast('動く小冊子URLをコピーしました！');
+        });
+
+        document.getElementById('btnNativeShare').addEventListener('click', async () => {
+          if (isUsingProFeatures()) {
+            closeShareModal();
+            return openProModal('PRO装丁・6P構成のままURL共有するにはPRO解除が必要です。');
+          }
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: state.coverTitle || '帖 — JOU 小冊子',
+                text: `${state.coverTitle || 'デジタル小冊子'}（ページをめくってご覧ください）`,
+                url: currentShareUrl,
+              });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          copyText(currentShareUrl);
+          showToast('URLをコピーしました！LINEやSNSに貼り付けてください');
+        });
+
+        document.getElementById('btnTestViewer').addEventListener('click', () => {
+          closeShareModal();
+          viewerBackupState = JSON.parse(JSON.stringify(state));
+          isViewerMode = true;
+          currentPage = 0;
+          document.body.classList.add('is-viewer-mode');
+          document.getElementById('viewerTestBar').classList.remove('hidden');
+          renderBook();
+          showToast('受け取り手の画面です。スワイプやタップでめくってみてください');
+        });
+
+        document.getElementById('btnExitViewerTest').addEventListener('click', () => {
+          isViewerMode = false;
+          if (viewerBackupState) state = viewerBackupState;
+          document.body.classList.remove('is-viewer-mode');
+          document.getElementById('viewerTestBar').classList.add('hidden');
+          renderControls();
+          renderBook();
+        });
+
+        document.getElementById('btnDownloadDigestPng').addEventListener('click', async () => {
+          if (isUsingProFeatures()) {
+            closeShareModal();
+            return openProModal('PRO装丁のまま画像保存するにはPRO解除が必要です。');
+          }
+          const url = currentDigestPng || (await renderDigestPng());
+          downloadDataUrl(url, 'jou-digest.png');
+          showToast('ダイジェストPNGを書き出しました');
+        });
+
+        document.getElementById('btnBatchCarouselPng').addEventListener('click', async () => {
+          if (!isPro) {
+            closeShareModal();
+            return openProModal('全ページ連番スライドPNG一括書き出しはPRO版限定機能です。');
+          }
+          const pages = getPageList();
+          showToast(`全${pages.length}ページのスライドPNGを順番に書き出しています...`);
+          for (let i = 0; i < pages.length; i++) {
+            const url = await renderSinglePageSlidePng(pages[i].key);
+            downloadDataUrl(url, `jou_slide_0${i + 1}_${pages[i].key}.png`);
+            await new Promise((r) => setTimeout(r, 320));
+          }
+          showToast(`全${pages.length}枚のカルーセル用PNGを書き出しました！`);
+        });
+
+        document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+          if (!isPro) {
+            closeShareModal();
+            return openProModal('完全単一HTML書き出しはPRO版限定機能です。');
+          }
+          const html = generateStandaloneBookHtml();
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          downloadDataUrl(url, 'jou-profile-book.html');
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('完全単一HTMLファイルを書き出しました！');
+        });
+
+        document.getElementById('btnOpenProModal').addEventListener('click', () => openProModal(''));
+        document.getElementById('btnBannerUnlock').addEventListener('click', () => openProModal(''));
+        document.getElementById('btnCloseProModal').addEventListener('click', closeProModal);
+        document.getElementById('btnCancelPro').addEventListener('click', closeProModal);
+        document.getElementById('proModal').addEventListener('click', (e) => {
+          if (e.target.id === 'proModal') closeProModal();
+        });
+
+        document.getElementById('proForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = (document.getElementById('inpPasscode').value || '').trim().toUpperCase();
+          if (VALID_PASSCODES.includes(code)) {
+            isPro = true;
+            try {
+              localStorage.setItem(PRO_KEY, 'true');
+            } catch (err) {}
+            renderControls();
+            renderBook();
+            closeProModal();
+            showToast('PRO版を解放しました！全6ページ・箔押し8種・連番PNGが使えます');
+          } else {
+            document.getElementById('proFeedback').textContent = 'パスコードが一致しません。';
+          }
+        });
+      }
+
+      async function boot() {
+        bindEvents();
+        if (window.location.hash && window.location.hash.startsWith('#j=')) {
+          try {
+            const shared = await decodeHash(window.location.hash);
+            if (shared) {
+              state = shared;
+              isViewerMode = true;
+              currentPage = 0;
+              document.body.classList.add('is-viewer-mode');
+              document.title = `${state.coverTitle || '小冊子'}｜帖 — JOU`;
+            }
+          } catch (e) {}
+        }
+        renderControls();
+        renderBook();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
